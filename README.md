@@ -143,7 +143,34 @@ The Anthropic API key is not needed yet. When the generation step is added, copy
 
 ### First results
 
-RESULTS_PLACEHOLDER
+The first full run (December 4) collected **291 wiki pages**, split into **2,044 chunks** (median 466 characters), with a vocabulary of about 40,600 terms. The scrape took about 6 minutes at one request per second.
+
+Three spot-check questions against the TF-IDF baseline:
+
+| Question | Top result | Verdict |
+|---|---|---|
+| "what are koins used for" | **Koins** page, overview section (score 0.22) | Correct. Exactly the passage a player needs. |
+| "how do I get equipment" | Trivia section of one equipment card (score 0.14) | **Miss.** The Equipment page answers this, but it says "obtained", not "get". Keyword matching can't connect words with the same meaning. |
+| "what is the best pizza topping" (off-topic) | Strategy sections that contain the word "best" (score 0.14) | **Should have returned nothing.** Common words push unrelated passages over the "not covered" cutoff. |
+
+Example output:
+
+```text
+> python src/search.py "what are koins used for"
+
+  [1] Koins > Overview   (score 0.22)
+      Koins are an in-game currency used for buying all the bronze and silver characters, as
+      well as certain gold characters, such as Raiden/Thunder God. Koins are also used to buy
+      a few packs, Upgrades, support cards, and buy through Challenge Mode. ...
+      Source: https://mortalkombatx-mobile.fandom.com/wiki/Koins  (scraped 2026-12-05)
+```
+
+**What this tells me for the rest of the project:**
+
+1. **Keyword retrieval isn't enough.** Players ask in everyday words ("get", "best", "worth it") that don't match the wiki's wording. This supports the plan to use semantic embeddings, and the evaluation will measure how much they help.
+2. **Refusal needs more than a score cutoff.** A single similarity threshold can't reliably tell "off-topic" from "on-topic but worded differently". The final version will also have Claude judge whether the retrieved passages actually answer the question.
+3. **Small chunks make weak results.** Many top hits are short "Trivia" lines with little useful content. The next step is to filter or merge very small sections and tune chunk size.
+4. **The wiki covers the basics well, but not "what should I do" advice.** It describes characters and items but rarely says what to prioritize. That advice will come from combining facts across pages in the LLM step, plus the patch-note summaries. This is the main risk to watch.
 
 ---
 
