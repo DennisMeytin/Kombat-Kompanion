@@ -48,14 +48,15 @@ The system is a standard RAG pipeline:
 ```
  Fandom wiki (MediaWiki API) ──┐
                                ├─> clean text ─> chunk by section ─> embed ─> vector store
- Patch-note summaries ─────────┘                                               │
+ Community summaries ──────────┘ 
+ (patch notes, Reddit posts)                                                  │
                                                                                v
  Player question ─> embed ─> retrieve top-k passages ─> Claude writes answer with citations
 ```
 
 | Stage | Prototype (now) | Final version (Dec 18) |
 |---|---|---|
-| Data collection | Fandom wiki via its MediaWiki API, about 300 pages: characters, equipment, currencies, challenges, buffs and debuffs | Same, plus hand-written patch-note summaries and a refresh script |
+| Data collection | Fandom wiki via its MediaWiki API, about 300 pages: characters, equipment, currencies, challenges, buffs and debuffs | Same, plus hand-written summaries of patch notes and selected Reddit posts, and a refresh script |
 | Chunking | Split by section heading, about 1,000 characters, one-paragraph overlap | Tune chunk size based on evaluation results |
 | Retrieval | TF-IDF keyword vectors and cosine similarity (scikit-learn) | Neural embeddings (sentence-transformers) in a vector database (ChromaDB), compared against the TF-IDF baseline |
 | Generation | Not yet: the demo shows the retrieved passages | Claude via the Anthropic API, with a system prompt that requires citations and refusal when the sources don't cover a question |
@@ -79,18 +80,19 @@ Every source was checked before use. These rules apply to the whole project:
 |---|---|---|
 | [MK Mobile Fandom wiki](https://mortalkombatx-mobile.fandom.com/) | **Used**, through the official MediaWiki API | The wiki's robots.txt allows API access. Content is CC BY-SA, so every answer credits and links its source. About 500 articles, actively maintained. |
 | [mortalkombatmobile.com](https://mortalkombatmobile.com/) (official patch notes) | **Not scraped** | Its robots.txt disallows all crawlers (`Disallow: /`). Instead, I will write short summaries of recent patch notes myself, each linking to the original post. |
-| Reddit | **Stretch goal only** | Reddit content is only available through its official API under its own terms. Left out of scope unless time allows. |
-| Discord | **Not used** | Discord's terms prohibit scraping, and server content is private community conversation. |
+| Reddit (MK Mobile community) | **Used, as hand-picked post summaries** | Community guides and advice threads are some of the most useful information for returning players. Reddit's robots.txt blocks scraping, and its API requires approval and restricts AI use of content, so there is no automated collection. Instead I pick helpful, current posts and write short summaries in my own words, each with a link to the post and the post's date. Usernames are not included. |
+| Discord | **Not used yet** | Discord's terms prohibit scraping and self-bots on every server, public or private. I am asking the community server's moderators whether selected guide channels can be summarized and credited in the same way as Reddit. It will only be added with their written permission. |
 
 **Do:**
 - Use official APIs and respect each site's robots.txt and terms.
 - Rate-limit requests (one per second) and identify the scraper with a clear user agent.
 - Keep the source URL and collection date with every passage, and cite sources in every answer.
 - Have the bot say it doesn't know when the sources don't cover a question.
-- Show how old the information is, since the game changes often.
+- Show how old the information is, since the game changes often. Skip community posts whose advice is out of date.
+- Credit community content by linking the original post, without naming or quoting individual users.
 
 **Don't:**
-- Scrape sites that disallow it, or private communities.
+- Scrape sites that disallow it (the official site, Reddit, Discord), or use community content without permission where it is required.
 - Republish scraped content wholesale. The bot summarizes and links back.
 - Give advice on cheats, exploits, account sharing or anything else against the game's rules.
 - Present the project as official.
@@ -107,7 +109,7 @@ Every source was checked before use. These rules apply to the whole project:
 | Dates | Work |
 |---|---|
 | Dec 4 | Proposal, scraper, baseline index and retrieval demo (this milestone) |
-| Dec 5–9 | Embeddings and ChromaDB, Claude answer generation, patch-note summaries |
+| Dec 5–9 | Embeddings and ChromaDB, Claude answer generation, patch-note and Reddit post summaries |
 | Dec 10–13 | Test question set, evaluation, chunking and prompt tuning |
 | Dec 14–16 | Streamlit chat interface |
 | Dec 17–18 | Final results, README write-up, submission |
@@ -170,7 +172,7 @@ Example output:
 1. **Keyword retrieval isn't enough.** Players ask in everyday words ("get", "best", "worth it") that don't match the wiki's wording. This supports the plan to use semantic embeddings, and the evaluation will measure how much they help.
 2. **Refusal needs more than a score cutoff.** A single similarity threshold can't reliably tell "off-topic" from "on-topic but worded differently". The final version will also have Claude judge whether the retrieved passages actually answer the question.
 3. **Small chunks make weak results.** Many top hits are short "Trivia" lines with little useful content. The next step is to filter or merge very small sections and tune chunk size.
-4. **The wiki covers the basics well, but not "what should I do" advice.** It describes characters and items but rarely says what to prioritize. That advice will come from combining facts across pages in the LLM step, plus the patch-note summaries. This is the main risk to watch.
+4. **The wiki covers the basics well, but not "what should I do" advice.** It describes characters and items but rarely says what to prioritize. That advice will come from combining facts across pages in the LLM step, plus the patch-note and Reddit summaries, which is where most practical "spend this, skip that" advice lives. This is the main risk to watch.
 
 ---
 
