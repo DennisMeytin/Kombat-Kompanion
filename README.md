@@ -48,9 +48,8 @@ The system is a standard RAG pipeline:
 ```
  Fandom wiki (MediaWiki API) ──┐
                                ├─> clean text ─> chunk by section ─> embed ─> vector store
- Community summaries ──────────┘ 
- (patch notes, Reddit posts)                                                  │
-                                                                               v
+ Community summaries ──────────┘                                               │
+ (patch notes, Reddit posts)                                                   v
  Player question ─> embed ─> retrieve top-k passages ─> Claude writes answer with citations
 ```
 
