@@ -8,6 +8,15 @@
 
 **Status:** Project proposal and initial prototype (milestone 1). The final project is due December 18.
 
+## Summary
+
+Kombat Kompanion is a RAG chatbot that helps new, returning and current Mortal Kombat Mobile
+players find game information in one place, with sources cited. The proposal is in Section 1.
+The initial work, in Section 2, is a Fandom wiki scraper using the MediaWiki API (291 pages
+collected), section-based chunking, and a TF-IDF retrieval demo, with first results and lessons
+learned. Next steps are embeddings with ChromaDB, Claude-generated answers with citations, an
+evaluation question set, and a Streamlit chat app.
+
 ---
 
 ## 1. Project proposal
@@ -83,6 +92,7 @@ Every source was checked before use. These rules apply to the whole project:
 | Discord | **Not used yet** | Discord's terms prohibit scraping and self-bots on every server, public or private. I am asking the community server's moderators whether selected guide channels can be summarized and credited in the same way as Reddit. It will only be added with their written permission. |
 
 **Do:**
+
 - Use official APIs and respect each site's robots.txt and terms.
 - Rate-limit requests (one per second) and identify the scraper with a clear user agent.
 - Keep the source URL and collection date with every passage, and cite sources in every answer.
@@ -91,6 +101,7 @@ Every source was checked before use. These rules apply to the whole project:
 - Credit community content by linking the original post, without naming or quoting individual users.
 
 **Don't:**
+
 - Scrape sites that disallow it (the official site, Reddit, Discord), or use community content without permission where it is required.
 - Republish scraped content wholesale. The bot summarizes and links back.
 - Give advice on cheats, exploits, account sharing or anything else against the game's rules.
