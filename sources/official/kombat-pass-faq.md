@@ -2,7 +2,7 @@
 title: "Kombat Pass: how it works (official FAQ)"
 source: official
 url: https://mortalkombatgamessupport.wbgames.com/hc/en-us/articles/9742740320019-MORTAL-KOMBAT-MOBILE-KOMBAT-PASS-FAQ
-posted: unknown            # the FAQ page shows no date
+posted: 2022-09-21         # creation date from the help center's public API
 added: 2026-12-05          # date the page was checked and summarized
 topics: [kombat pass, premium, souls, diamond characters, early access, rewards]
 ---
