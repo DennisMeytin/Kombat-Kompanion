@@ -60,6 +60,46 @@ Worked out from the table (the project author agrees but has not tested it in de
   two 3.0x characters give 9x: 2.29M versus a 255K base.
 - **The total is capped at 10x.** Any combination above 10x scores the same as the maximum row.
 
+## Points per fight: Elder and Fatal (charts posted in the comments)
+
+Charts shared in the same thread break down Elder and Fatal Survivor points fight by fight. They confirm the
+multiply-and-cap rule above. The figures below were checked by recalculating every row. The charts have four
+arithmetic mistakes between them (one fight value on Elder and three totals), which are corrected here.
+
+### Elder
+
+- Elder has **15 fights**. The base points start at **9,000 for fight 1 and go up by 3,500 per fight**, to
+  58,000 for fight 15, for **502,500 in total** with no bonus characters.
+- Each fight's points are multiplied by the team's combined multiplier, capped at 10x:
+
+| Bonus on the 3 characters | Multiplier | Fight 1 | Fight 15 | Run total |
+|---|---|---|---|---|
+| No bonus | 1x | 9,000 | 58,000 | 502,500 |
+| 1.6x | 1.6x | 14,400 | 92,800 | 804,000 |
+| 1.6x, 1.6x | 2.56x | 23,040 | 148,480 | 1,286,400 |
+| 1.6x, 1.6x, 1.6x | 4.096x | 36,864 | 237,568 | 2,058,240 |
+| 3.0x, 1.6x, 1.6x | 7.68x | 69,120 | 445,440 | 3,859,200 |
+| 3.0x, 3.0x, 1.6x | 14.4x, capped to 10x | 90,000 | 580,000 | 5,025,000 |
+| 5.0x, 1.6x, 1.6x | 12.8x, capped to 10x | 90,000 | 580,000 | 5,025,000 |
+
+### Fatal
+
+- Fatal has **12 fights**. The base points start at **7,500 for fight 1 and go up by 2,500 per fight**, to
+  35,000 for fight 12, for **255,000 in total** with no bonus characters.
+
+| Bonus on the 3 characters | Multiplier | Fight 1 | Fight 12 | Run total |
+|---|---|---|---|---|
+| No bonus | 1x | 7,500 | 35,000 | 255,000 |
+| 1.6x | 1.6x | 12,000 | 56,000 | 408,000 |
+| 1.6x, 1.6x | 2.56x | 19,200 | 89,600 | 652,800 |
+| 1.6x, 1.6x, 1.6x | 4.096x | 30,720 | 143,360 | 1,044,480 |
+| 3.0x, 1.6x, 1.6x | 7.68x | 57,600 | 268,800 | 1,958,400 |
+| 3.0x, 3.0x, 1.6x | 14.4x, capped to 10x | 75,000 | 350,000 | 2,550,000 |
+| 5.0x, 1.6x, 1.6x | 12.8x, capped to 10x | 75,000 | 350,000 | 2,550,000 |
+
+The multiplier math applies to every difficulty (the score table above follows the same pattern on Normal
+and Hard). The fight count and per-fight base points are only known for Elder and Fatal.
+
 **The post's advice:** break up your teams and use bonus characters separately. Because the total caps at
 10x, stacking strong bonuses on one team wastes the excess. For example, 5.0x × 3.0x would be 15x, but it
 only counts as 10x. Spreading bonus characters across separate teams or runs gets more total points.
