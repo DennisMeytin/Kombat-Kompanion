@@ -267,6 +267,41 @@ First answers, same TF-IDF retriever:
 misses, so the next steps are semantic embeddings and date-aware retrieval, measured on an evaluation
 question set.
 
+### Evaluation set and TF-IDF baseline (December 6)
+
+[`eval/questions.json`](eval/questions.json) has **37 test questions**, reviewed by the project author.
+Each lists the source pages that contain the answer. They are grouped by type: plain facts, advice,
+time-based ("right now", "latest"), character names, everyday wording that differs from the sources, and
+two off-topic questions. **`src/evaluate.py`** runs every question through the retriever and checks
+whether a correct page is among the top results:
+
+- **Hit@3:** a correct page is in the top 3 (what `search.py` shows).
+- **Hit@6:** a correct page is in the top 6 (what `answer.py` gives Claude).
+- **MRR:** mean reciprocal rank of the first correct page (1.0 = always first).
+
+```powershell
+python src/evaluate.py             # one line per question plus the summary
+python src/evaluate.py --misses    # only the misses
+```
+
+TF-IDF baseline, 35 answerable questions:
+
+| Question type | Hit@3 | Hit@6 | MRR |
+|---|---|---|---|
+| **All** | **24/35** | **27/35** | **0.62** |
+| Facts | 11/12 | 11/12 | 0.81 |
+| Advice | 10/14 | 12/14 | 0.67 |
+| Time-based | 1/4 | 1/4 | 0.25 |
+| Character names | 0/2 | 1/2 | 0.10 |
+| Different wording | 2/3 | 2/3 | 0.50 |
+
+Keyword search handles plain fact questions well, but fails on time-based questions, on characters that
+only appear inside long lists (the tier list), and on different word forms ("ascending" vs. "Ascension").
+It even misses "what does bleed do", although the wiki has a Bleed page. An off-topic question about
+Mortal Kombat 1 on PlayStation scored 0.23, higher than many correct answers, which confirms that a score
+cutoff alone can't detect off-topic questions. These numbers are the baseline the embedding and hybrid
+retrievers will be compared against.
+
 ---
 
 ## 3. Results and conclusions
