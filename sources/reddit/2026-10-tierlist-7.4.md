@@ -1,0 +1,64 @@
+---
+title: "Update 7.4 community tier list (r/mkxmobile tier list kollab)"
+source: reddit
+url: https://www.reddit.com/r/mkxmobile/
+posted: 2026-10            # approximate: Reddit showed "2 months ago" on 2026-12-05
+added: 2026-12-05
+game_version: 7.4          # may be outdated once update 7.5 is released
+topics: [tier list, diamond characters, gold characters, equipment, ascension, what to prioritize, community opinion]
+---
+
+**Community opinion, not official.** A collaborative tier list posted on r/mkxmobile around the
+release of update 7.4 (released October 13, 2026). It ranks Diamond characters, Gold characters and
+equipment from "Top 10" down to the lowest tier.
+
+## How to read this list
+
+According to its authors:
+
+- **What it measures:** overall impact on **endgame accounts**, mainly in **Krypt, Klash Towers, Survivor
+  and event towers**. The separate **Gold character list is aimed at the midgame**, so it is the more
+  relevant list for newer and returning players.
+- **Gear ratings are tested.** Gear ranks lower if something else does the same job better, or if its
+  strength depends on luck (RNG) or on specific setups that are easy to counter. Their example is
+  gauntlets: potentially very strong, but too random and too dependent on support, and its
+  sneak-attack effect is now outclassed.
+- **The new 7.4 character placements are early predictions** based on reading their abilities, not on
+  playing them. They may change once players have tested them.
+- **It is not meant as a guide.** The authors describe it as a showcase of each character's and gear
+  piece's potential, meant to start discussion.
+- The Gold tier list did not change from the previous update.
+
+## New Diamond characters in 7.4
+
+- **MK1 Noob Saibot: Top 4.** Rated extremely strong: a guaranteed snare, strong natural debuff
+  resistance that also gives him power, debuff resistance for his teammates, and reliable debuffs for all
+  MK1 teammates. His SP2 can keep enemy gear disabled. Held back because some of his best effects only
+  work with MK1 teammates.
+- **Assassin Mileena: High S.** Unique ability to choose which enemy tags in, strong special-attack
+  effects, and her own block breaking. Considered weaker as a boss killer and against enemies with good
+  block-break reduction. Kitana and Skarlet are getting buffs that pair with her.
+
+## New gear in 7.4
+
+- **Banshee's Fatal Thrust: Mid S.** Power steal with lots of synergy potential.
+- **Mercenary Bandolier: Low S.** Good synergy with its set; held back by low proc chances.
+- **Havik's Patronage: Low A.** Niche: good against bosses, weaker in normal fights and Klash Towers.
+  Works without fusing.
+- **Mercenary Assault Rifle: High A.** A standard but weaker block breaker.
+- **Khaotizor (Mid C), Banshee's Majestic Aura (Low C), Khaos Ignition (lowest tier):** rated very weak.
+  Not worth investing in.
+
+## Ascension advice for 7.4
+
+Do **not** ascend these characters:
+
+- **AX Klassic Noob (High C):** a small improvement, but can't keep up with other Diamonds.
+- **AX Edenian Blood Sindel (Low B):** good power steal but too slow to set up.
+- **AX Dark Raiden (Mid C):** strongly advised against; described as doing almost no damage.
+
+## Full tier lists
+
+The complete rankings for every character and gear piece are images in the original post, without
+names. They are being transcribed in `notes/tierlist_7.4_names.md`; until then, only the placements above
+are available here.

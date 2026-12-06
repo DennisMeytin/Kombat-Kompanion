@@ -1,0 +1,114 @@
+# 7.4 tier list: names to fill in
+
+The 7.4 community tier list is four images with no names (see
+`sources/reddit/2026-10-tierlist-7.4.md`). Type the names here, left to right and top to bottom as they
+appear in each tier. One name per line, starting with `- `.
+
+The number in brackets is how many slots that tier has in the image, so you can tell when it's done.
+Partial lists are fine: anything filled in can be used.
+
+**Priority order:**
+1. Gold characters: Top 10, then S
+2. Diamond characters: Top 10, then S
+3. Everything else, if there's time
+
+This file is not read by the chatbot. Once a tier is filled in, the names get added to the summary in
+`sources/`.
+
+---
+
+## Gold characters (image 3, midgame list)
+
+### Top 10 [10]
+-
+
+### S [14]
+-
+
+### A [21]
+-
+
+### B [23]
+-
+
+### C [13]
+-
+
+### Fool's Gold [6]
+-
+
+---
+
+## Diamond characters (image 1)
+
+### Top 10 [10]
+-
+
+### S [17]
+-
+
+### A [16]
+-
+
+### B [22]
+-
+
+### C [15]
+-
+
+### Unviable / No Niche [5]
+-
+
+---
+
+## Equipment list with the "Waste Of Money" tier (image 2)
+
+Which equipment is this? (for example epic, or Diamond-exclusive):
+
+### Top 10 [10]
+-
+
+### S [24]
+-
+
+### A [27]
+-
+
+### B [11]
+-
+
+### C [15]
+-
+
+### Waste Of Money [6]
+-
+
+### Pre 7.4 Primal Bait [0]
+(empty in the image)
+
+### Primal Bait Is Desecrated [1]
+-
+
+---
+
+## Equipment list with the "Blue Rare" tier (image 4)
+
+Which equipment is this?:
+
+### Top 10 [10]
+-
+
+### S [19]
+-
+
+### A [18]
+-
+
+### B [27]
+-
+
+### C [8]
+-
+
+### Blue Rare [8]
+-
