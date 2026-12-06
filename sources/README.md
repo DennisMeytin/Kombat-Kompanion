@@ -13,6 +13,7 @@ so they are part of the repo.
 ```
 sources/
   reddit/        summaries of r/mkxmobile posts
+  official/      summaries of official WB Games support FAQs
   patch_notes/   summaries of official patch notes (mortalkombatmobile.com)
 ```
 
@@ -23,7 +24,7 @@ One Markdown file per source, with a metadata header:
 ```markdown
 ---
 title: Short descriptive title
-source: reddit | patch_notes | discord
+source: reddit | official | patch_notes | discord
 url: https://link-to-the-original
 posted: 2026-11-10          # when the original was published
 added: 2026-12-05           # when the summary was written
