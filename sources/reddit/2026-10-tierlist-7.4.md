@@ -57,8 +57,22 @@ Do **not** ascend these characters:
 - **AX Edenian Blood Sindel (Low B):** good power steal but too slow to set up.
 - **AX Dark Raiden (Mid C):** strongly advised against; described as doing almost no damage.
 
+## Best Gold characters (midgame list)
+
+The Gold list is aimed at the midgame, so it is the most useful one for newer and returning players.
+It did not change from the previous update. Names are listed in the order they appear in each tier.
+
+**Top 10 Gold characters:** Klassic Skarlet, Lizard Jade, Onslaught Jax Briggs, Klassic Smoke,
+Lizard Baraka, Onslaught Sub-Zero, Klassic Scorpion, Edenian Blood Kitana, Klassic Shang Tsung,
+Pyromancer Tanya.
+
+**S-tier Gold characters:** Kombat Cup Johnny Cage, Cyrax (LK-4D4) Triborg, Onslaught Fujin,
+Lizard Noob Saibot, Edenian Blood Rain, Klassic Sonya Blade, Covert Ops Cassie Cage, Hat Trick Kung Lao,
+Klassic Ermac, Klassic Mileena, Klassic Jade, Slasher Jason Voorhees, Unstoppable Jason Voorhees,
+Nimble Reptile.
+
 ## Full tier lists
 
-The complete rankings for every character and gear piece are images in the original post, without
-names. They are being transcribed in `notes/tierlist_7.4_names.md`; until then, only the placements above
-are available here.
+The complete rankings are images in the original post, without names. They are being transcribed tier
+by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: Gold characters Top 10 and S. Not yet
+transcribed: the rest of the Gold list, the Diamond character list, and both equipment lists.

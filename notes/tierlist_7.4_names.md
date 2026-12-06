@@ -20,10 +20,10 @@ This file is not read by the chatbot. Once a tier is filled in, the names get ad
 ## Gold characters (image 3, midgame list)
 
 ### Top 10 [10]
--
+- Klassic Scarlet, Lizard Jade, Onslaught Jax Briggs, Klassic Smoke, Lizard Baraka, Onslaught Sub-zero, Klassic Scorpion, Edenian Blood Kitana, Klassic Shang Tsung, Pyromancer Tanya 
 
 ### S [14]
--
+- Kombat Cup Johnny Cage, Cyrax (LK-4D4) Triborg, Onslaught Fujin, Lizard Noob Saibot, Edenian Blood Rain, Klassic Sonya Blade, Covert Ops Cassie Cage, Hat Trick Kung Lao, Klassic Ermac, Klassic Mileena, Klassic Jade, Slasher Jason Voorhees, Unstoppable Jason Voorhees, Nimble Reptile
 
 ### A [21]
 -
