@@ -5,7 +5,7 @@ url: https://www.reddit.com/r/mkxmobile/comments/1x03c48/74_tierlist_kollab/
 posted: 2026-10            # approximate: Reddit showed "2 months ago" on 2026-12-05
 added: 2026-12-05
 game_version: 7.4          # may be outdated once update 7.5 is released
-topics: [tier list, diamond characters, gold characters, equipment, ascension, what to prioritize, community opinion]
+topics: [tier list, diamond characters, gold characters, equipment, ascension, what to prioritize, worst characters, fool's gold, community opinion]
 ---
 
 **Community opinion, not official.** A collaborative tier list posted on r/mkxmobile around the
@@ -60,6 +60,9 @@ Its advice is **not** to ascend any of them:
 - **AX Edenian Blood Sindel (Low B):** good power steal but too slow to set up.
 - **AX Dark Raiden (Mid C):** strongly advised against; described as doing almost no damage.
 
+Without Ascension, on the midgame Gold list, Klassic Noob Saibot and Edenian Blood Sindel are A tier and
+Dark Raiden is B tier.
+
 ## Best Gold characters (midgame list)
 
 The Gold list is aimed at the midgame, so it is the most useful one for newer and returning players.
@@ -73,6 +76,28 @@ Pyromancer Tanya.
 Lizard Noob Saibot, Edenian Blood Rain, Klassic Sonya Blade, Covert Ops Cassie Cage, Hat Trick Kung Lao,
 Klassic Ermac, Klassic Mileena, Klassic Jade, Slasher Jason Voorhees, Unstoppable Jason Voorhees,
 Nimble Reptile.
+
+**A-tier Gold characters:** Marksman Kung Jin, Edenian Blood Sindel, Kombat Cup Sonya Blade, Klassic Kano,
+Kosplay Jacqui Briggs, Sub-Zero (LK-52O) Triborg, Hanzo Hasashi Scorpion, Klassic Nightwolf,
+Gunslinger Erron Black, Flaming Fists Liu Kang, Klassic Kabal, Stunt Double Johnny Cage,
+A-List Johnny Cage, Balanced Kenshi, Mournful Kitana, Klassic Noob Saibot, Aftershock Tremor,
+Heavy Weapons Jax Briggs, Vampiress Mileena, Smoke (LK-7T2) Triborg, Elder God Kenshi.
+
+**B-tier Gold characters:** Inferno Scorpion, Ninjutsu Scorpion, Piercing Mileena, Kombat Cup Cassie Cage,
+Shaolin Fist Kung Lao, Shaolin Kung Jin, Klassic Sub-Zero, Warlock Quan Chi, Treacherous Tanya,
+Dark Raiden, Scourge Baraka, Venomous D'Vorah, Commando Kano, Demolition Sonya Blade,
+Grandmaster Sub-Zero, Sektor (LK-9T9) Triborg, Tigrar Fury Goro, Possessed Kenshi, Injustice Scorpion,
+Sun God Kotal Khan, Cryomancer Sub-Zero, Noxious Reptile, Thunder God Raiden.
+
+**C-tier Gold characters:** Pharaoh Ermac, Kraken Reptile, Dark Lord Kotal Khan, Master of Souls Ermac,
+High Tech Jacqui Briggs, Vengeful Shinnok, Swarm Queen D'Vorah, Shirai Ryu Takeda, Kobu Jutsu Tanya,
+Dragon Breath Bo' Rai Cho, Blood God Kotal Khan, Tactical Sonya Blade, Bone Shaper Shinnok.
+
+**Lowest tier, "Fool's Gold" (Gold characters the list rates as not worth investing in):**
+Shokan Warrior Kintaro, Shaolin Master Kung Lao, Bojutsu Kung Jin, Undercover Cassie Cage,
+Spectral Ermac, Cybernetic Jacqui Briggs.
+
+The full Gold list has 87 characters: 10 Top 10, 14 S, 21 A, 23 B, 13 C and 6 Fool's Gold.
 
 ## Best Diamond characters (endgame list)
 
@@ -92,6 +117,5 @@ MK1 Sub-Zero, Klassic Shang Tsung (Gold, Ascended X).
 ## Full tier lists
 
 The complete rankings are images in the original post, without names. They are being transcribed tier
-by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: Gold characters Top 10 and S, and Diamond
-characters Top 10 and S. Not yet transcribed: the lower tiers of both character lists, and both equipment
-lists.
+by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: the complete Gold character list, and
+Diamond characters Top 10 and S. Not yet transcribed: the lower Diamond tiers and both equipment lists.
