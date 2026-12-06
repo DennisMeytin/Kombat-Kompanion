@@ -58,6 +58,15 @@ stamina, and refresh tower attempts when it pays off.
 as possible. Otherwise, use them to take cards from Fusion 3 to Fusion 4–6 and let normal play finish
 the rest, since higher fusions cost more.
 
+**Note on Fusion 10 and Ascension** (added by the project author, not part of the guide): "FX"
+means Fusion 10, which used to be the maximum. Some characters, mainly Gold characters, can now go
+further through **Ascension**. From the player's experience, Ascended characters go up to Ascended V, and
+some up to Ascended X. According to the official patch notes, **Stage I Ascension** makes a character
+stronger and unlocks their Brutality. **Stage II Ascension** (added in update 7.3) unlocks a 4th equipment
+slot and their Friendship with the right equipment set, and lets them be used in Elder Survivor and the
+Khaotic Krypt. New characters become Ascendable with each update, so check the latest patch notes for
+which ones qualify.
+
 **Kameo special-attack upgrades:** Use only the free upgrade items. Never spend DK on Kameo moves.
 
 ## Free resources
