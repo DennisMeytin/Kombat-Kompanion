@@ -75,7 +75,7 @@ def parse_front_matter(md: str) -> tuple[dict, str]:
 
 
 def load_documents() -> list[dict]:
-    """Every document as {title, url, source, posted, valid_until, collected, text}."""
+    """Every document as {title, url, source, posted, valid_from, valid_until, collected, text}."""
     docs = []
     for path in sorted(RAW_DIR.glob("*.json")):
         page = json.loads(path.read_text(encoding="utf-8"))
@@ -84,6 +84,7 @@ def load_documents() -> list[dict]:
             "url": page["url"],
             "source": page.get("source", "fandom_wiki"),
             "posted": page.get("posted", ""),
+            "valid_from": "",
             "valid_until": "",
             "collected": page["scraped_at"][:10],
             "text": clean(page["text"]),
@@ -97,6 +98,7 @@ def load_documents() -> list[dict]:
             "url": meta.get("url", ""),
             "source": f"summary_{meta.get('source', path.parent.name)}",
             "posted": meta.get("posted", "") if meta.get("posted") != "unknown" else "",
+            "valid_from": meta.get("valid_from", ""),
             "valid_until": meta.get("valid_until", ""),
             "collected": meta.get("added", ""),
             "text": clean(body),
@@ -116,6 +118,7 @@ def build_chunks() -> list[dict]:
                     "url": doc["url"],
                     "source": doc["source"],
                     "posted": doc["posted"],
+                    "valid_from": doc["valid_from"],
                     "valid_until": doc["valid_until"],
                     "collected": doc["collected"],
                     # Prefix the page title so a chunk about "Scorpion" still

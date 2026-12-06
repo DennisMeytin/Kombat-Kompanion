@@ -25,6 +25,9 @@ from search import METHODS, load_index, search
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "eval" / "questions.json"
 K = 6
+# Time-based questions depend on today's date (which events are running, which patch is newest). The
+# expected answers were written on this date, so it is fixed here to keep results reproducible.
+EVAL_DATE = "2026-12-06"
 
 
 def first_hit_rank(results: list[tuple[float, dict]], expected: list[str]) -> int | None:
@@ -39,7 +42,7 @@ def run(index: dict, questions: list[dict], method: str) -> list[tuple[dict, int
     out = []
     for q in questions:
         if q["expected"]:
-            results = search(index, q["question"], k=K, method=method)
+            results = search(index, q["question"], k=K, method=method, today=EVAL_DATE)
             out.append((q, first_hit_rank(results, q["expected"]), results))
     return out
 

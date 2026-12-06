@@ -10,6 +10,7 @@ Usage:
     python src/search.py            # interactive mode
 """
 
+import re
 import sys
 import textwrap
 from datetime import date
@@ -20,6 +21,7 @@ import numpy as np
 from sklearn.metrics.pairwise import linear_kernel
 
 import embeddings
+import query as query_tools
 
 INDEX_PATH = Path(__file__).resolve().parent.parent / "data" / "index" / "tfidf_index.joblib"
 TOP_K = 3
@@ -52,32 +54,97 @@ def embed_scores(index: dict, query: str) -> np.ndarray:
     return index["vectors"] @ embeddings.embed_query(query, index["embed_model"])  # cosine (normalized)
 
 
-def search(index: dict, query: str, k: int = TOP_K, method: str = DEFAULT_METHOD) -> list[tuple[float, dict]]:
-    """Top-k passages as (score, chunk).
+def score_all(index: dict, query: str, method: str) -> np.ndarray:
+    """A relevance score for every chunk (higher is better).
 
-    tfidf:  keyword match; passages under MIN_SCORE are dropped.
+    tfidf:  keyword match; chunks under MIN_SCORE get -inf (treated as not matching).
     embed:  meaning match with neural embeddings.
-    hybrid: both rankings merged with reciprocal rank fusion. Each passage scores the sum of
-            1 / (RRF_K + rank) over the two lists, so it rewards passages that both retrievers
+    hybrid: both rankings merged with reciprocal rank fusion. Each chunk scores the sum of
+            1 / (RRF_K + rank) over the two lists, so it rewards chunks that both retrievers
             rank highly, and still keeps exact-name hits that only keyword search finds.
     """
-    chunks = index["chunks"]
     if method == "tfidf":
         scores = tfidf_scores(index, query)
-        top = scores.argsort()[::-1][:k]
-        return [(float(scores[i]), chunks[i]) for i in top if scores[i] >= MIN_SCORE]
+        return np.where(scores >= MIN_SCORE, scores, -np.inf)
     if method == "embed":
-        scores = embed_scores(index, query)
-        top = scores.argsort()[::-1][:k]
-        return [(float(scores[i]), chunks[i]) for i in top]
+        return embed_scores(index, query)
     if method == "hybrid":
-        fused: dict[int, float] = {}
+        fused = np.zeros(len(index["chunks"]))
         for scores in (tfidf_scores(index, query), embed_scores(index, query)):
             for rank, i in enumerate(scores.argsort()[::-1][:FUSION_DEPTH], 1):
-                fused[int(i)] = fused.get(int(i), 0.0) + 1 / (RRF_K + rank)
-        top = sorted(fused, key=fused.get, reverse=True)[:k]
-        return [(fused[i], chunks[i]) for i in top]
+                fused[i] += 1 / (RRF_K + rank)
+        return fused
     raise ValueError(f"Unknown method {method!r}; use one of {METHODS}")
+
+
+# --- Time-based questions --------------------------------------------------------------------------
+RECENCY_WEIGHT = 0.15   # how much a brand-new source can gain, relative to the best relevance score
+RECENCY_YEARS = 2       # sources older than this get no recency bonus
+PATCH_NOTES = re.compile(r"Official (Patch|Release) Notes")
+
+
+def _as_date(text: str) -> date | None:
+    """'2026-10-13' or '2026-10' (approximate month) -> date; '' -> None."""
+    try:
+        return date.fromisoformat(text if len(text) == 10 else f"{text}-01")
+    except ValueError:
+        return None
+
+
+def date_info(index: dict, today: str) -> dict:
+    """Per-chunk recency (0..1), ended / active flags, and the newest patch notes, as of `today`."""
+    cache = index.setdefault("_date_info", {})
+    if today not in cache:
+        now = date.fromisoformat(today)
+        chunks = index["chunks"]
+        recency, ended, active = np.zeros(len(chunks)), np.zeros(len(chunks), bool), np.zeros(len(chunks), bool)
+        for i, c in enumerate(chunks):
+            posted = _as_date(c.get("posted", ""))
+            if posted and posted <= now:
+                recency[i] = max(0.0, 1 - (now - posted).days / (365 * RECENCY_YEARS))
+            until = c.get("valid_until", "")
+            if until:
+                ended[i] = until < today
+                active[i] = not ended[i] and c.get("valid_from", "") <= today
+        notes = sorted({(c["posted"], c["title"]) for c in chunks
+                        if PATCH_NOTES.search(c["title"]) and c["posted"] and c["posted"] <= today}, reverse=True)
+        cache[today] = {"recency": recency, "ended": ended, "active": active,
+                        "newest_notes": [title for _, title in notes[:2]]}
+    return cache[today]
+
+
+def search(index: dict, query: str, k: int = TOP_K, method: str = DEFAULT_METHOD,
+           today: str | None = None) -> list[tuple[float, dict]]:
+    """Top-k passages as (score, chunk).
+
+    The question's slang is expanded first (query.py). For time-based questions ("latest", "right now",
+    "current season", ...), the ranking also:
+      - drops events whose end date has passed,
+      - adds a recency bonus, so newer sources win when relevance is close,
+      - always includes the best passage from the two newest patch notes (questions about updates),
+        and every passage of events running today (questions about events or "now").
+    """
+    today = today or date.today().isoformat()
+    chunks = index["chunks"]
+    scores = score_all(index, query_tools.expand_slang(query), method)
+    intent = query_tools.time_intent(query)
+    if not intent.time:
+        top = scores.argsort()[::-1][:k]
+        return [(float(scores[i]), chunks[i]) for i in top if scores[i] > -np.inf]
+
+    info = date_info(index, today)
+    best = scores[np.isfinite(scores)].max(initial=0.0)
+    final = np.where(info["ended"], -np.inf, scores / best if best > 0 else scores) + RECENCY_WEIGHT * info["recency"]
+    pinned: list[int] = []
+    if intent.update:
+        for title in info["newest_notes"]:
+            doc = [i for i, c in enumerate(chunks) if c["title"] == title]
+            pinned.append(max(doc, key=lambda i: final[i]))
+    if intent.event:
+        pinned += [i for i in np.flatnonzero(info["active"]) if i not in pinned]
+    pinned = pinned[: k - 2]  # always leave room for the best regular matches
+    ranked = [int(i) for i in final.argsort()[::-1] if final[i] > -np.inf and i not in pinned]
+    return [(float(final[i]), chunks[i]) for i in (pinned + ranked)[:k]]
 
 
 SOURCE_LABELS = {

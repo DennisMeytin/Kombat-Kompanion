@@ -15,9 +15,10 @@ players find game information in one place, with sources cited. The proposal is 
 The initial work, in Section 2, is a Fandom wiki scraper using the MediaWiki API (291 pages
 collected), section-based chunking, and a TF-IDF retrieval demo, with first results and lessons
 learned. Since then it has added the official help center, hand-written Reddit summaries, and
-Claude-generated answers with citations (`src/answer.py`), a 37-question evaluation set, and
-semantic search with neural embeddings, which raised retrieval MRR from 0.62 to 0.80. Next steps are
-per-character summary cards, date-aware retrieval, and a Streamlit chat app.
+Claude-generated answers with citations (`src/answer.py`), a 45-question evaluation set, semantic
+search with neural embeddings, per-character tier list cards, a slang glossary and date-aware retrieval.
+Together these raised retrieval from 27 of 35 to 41 of 43 test questions answered in the top 6 (MRR 0.62
+to 0.84). The next step is a Streamlit chat app.
 
 ---
 
@@ -404,6 +405,60 @@ that "AX" is player slang for Ascended X, so it returns the MK11 Sindel wiki pag
 tier list first only because the summary contains the literal letters "AX". Given the wrong passages,
 Claude answered honestly that it had no information about AX and asked which Sindel was meant. The next
 step adds a small glossary that expands player slang (AX, FX, DK, KP, ...) in the question before searching.
+
+### Slang glossary and date-aware retrieval (December 6)
+
+**`src/query.py`** prepares each question before it is searched:
+
+- **Slang glossary.** Game abbreviations are expanded, keeping the original word: "should I AX her?" is
+  searched as "should I AX her? (Ascended X Ascension)". The glossary covers AX, FX, DK, KP, RK, BB, DOT,
+  SP1-3 and similar terms. The first version also expanded character nicknames ("Noob" → "Noob Saibot").
+  That made "Which Noob should I go for?" miss, because the general Noob Saibot wiki pages took over the
+  results, so nicknames were removed. This choice was made after seeing a test result, which is worth
+  keeping in mind when reading the numbers below.
+- **Time detection.** Words like "latest", "right now", "current", "this season" mark a question as
+  time-based, with two sub-types: about **updates** ("update", "patch", "changed") or about **events**
+  ("event", "season", "running", "pass", "store", "now").
+
+For time-based questions, **`src/search.py`** then changes the ranking:
+
+1. **Drops ended events:** passages whose `valid_until` date has passed.
+2. **Adds a recency bonus:** each passage's relevance score is scaled so the best match is 1.0, then a
+   bonus of up to 0.15 is added, falling linearly from 0.15 for a source posted today to 0 for a source
+   two years old. Newer sources win when relevance is close, but an old, clearly better match still wins.
+   Wiki pages have no publication date and get no bonus.
+3. **Always includes the right sources:** for update questions, the best passage from each of the two
+   newest patch notes. For event questions, every passage of documents whose `valid_from` to `valid_until`
+   range includes today (currently the Season of Assassins schedule, all three of its chunks, which fixes
+   the missing-schedule problem noted earlier). At most four slots are used this way, so the best regular
+   matches always fit.
+
+Because time-based answers depend on the date, `src/evaluate.py` scores everything as of a fixed date
+(December 6, 2026, when the expected answers were written). Without this, the results would change on
+December 22, when the current season ends.
+
+| Retriever | All 43: Hit@3 / Hit@6 / MRR | Time (4) | Names (10) |
+|---|---|---|---|
+| TF-IDF | 36 / 37 / 0.69 | 4 / 4 / 1.00 | 8 / 8 / 0.53 |
+| **Embed (default)** | **41 / 41 / 0.84** | **4 / 4 / 1.00** | **10 / 10 / 0.68** |
+| Hybrid | 38 / 39 / 0.82 | 3 / 3 / 0.75 | 9 / 9 / 0.75 |
+
+Every time-based question now finds the right source at rank 1, and the Sindel "AX" question is fixed.
+Answers checked with Claude:
+
+- **"What changed in the latest update"** names Hotfix 7.4.1 (October 28) as the newest patch, summarizes
+  7.4, and notes that 7.4 announced a "Season of Torment" for December that it can't confirm has started.
+- **"What events are running right now"** splits the season schedule into events running now and events that
+  have already ended, as of today, and points out that the Black Friday specials end in about a week.
+- **"I have Sindel, should I AX her?"** answers that the tier list advises against ascending Edenian Blood
+  Sindel (Low B at AX, A tier without it), and covers the MK11 Sindel case separately.
+
+**Caveat:** the time rules were written knowing the four time questions in the test set, so their perfect
+score is optimistic. New time questions written by someone else would be the fair test, as the name
+questions were for the character cards.
+
+**Remaining misses (2 of 43):** the Talent Tree order and event tower bosses. In both cases the answer is a
+line in the long beginner guide summary, and other pages that use the same words win.
 
 
 ---
