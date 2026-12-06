@@ -51,7 +51,10 @@ According to its authors:
 
 ## Ascension advice for 7.4
 
-Do **not** ascend these characters:
+Update 7.4 made three Gold characters eligible for **Stage II Ascension**: Klassic Noob Saibot, Dark Raiden
+and Edenian Blood Sindel (per the official 7.4 patch notes). In the tier list, **"AX" means Ascended X
+(Ascended 10)**, their maximum Ascension, and at that level they are ranked against Diamond characters.
+Its advice is **not** to ascend any of them:
 
 - **AX Klassic Noob (High C):** a small improvement, but can't keep up with other Diamonds.
 - **AX Edenian Blood Sindel (Low B):** good power steal but too slow to set up.
