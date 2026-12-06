@@ -87,11 +87,11 @@ Heavy Weapons Jax Briggs, Vampiress Mileena, Smoke (LK-7T2) Triborg, Elder God K
 Shaolin Fist Kung Lao, Shaolin Kung Jin, Klassic Sub-Zero, Warlock Quan Chi, Treacherous Tanya,
 Dark Raiden, Scourge Baraka, Venomous D'Vorah, Commando Kano, Demolition Sonya Blade,
 Grandmaster Sub-Zero, Sektor (LK-9T9) Triborg, Tigrar Fury Goro, Possessed Kenshi, Injustice Scorpion,
-Sun God Kotal Khan, Cryomancer Sub-Zero, Noxious Reptile, Thunder God Raiden.
+Sun God Kotal Kahn, Cryomancer Sub-Zero, Noxious Reptile, Thunder God Raiden.
 
-**C-tier Gold characters:** Pharaoh Ermac, Kraken Reptile, Dark Lord Kotal Khan, Master of Souls Ermac,
+**C-tier Gold characters:** Pharaoh Ermac, Kraken Reptile, Dark Lord Kotal Kahn, Master of Souls Ermac,
 High Tech Jacqui Briggs, Vengeful Shinnok, Swarm Queen D'Vorah, Shirai Ryu Takeda, Kobu Jutsu Tanya,
-Dragon Breath Bo' Rai Cho, Blood God Kotal Khan, Tactical Sonya Blade, Bone Shaper Shinnok.
+Dragon Breath Bo' Rai Cho, Blood God Kotal Kahn, Tactical Sonya Blade, Bone Shaper Shinnok.
 
 **Lowest tier, "Fool's Gold" (Gold characters the list rates as not worth investing in):**
 Shokan Warrior Kintaro, Shaolin Master Kung Lao, Bojutsu Kung Jin, Undercover Cassie Cage,
@@ -114,8 +114,31 @@ Tormented Soul Spawn, MK11 Sindel, Circle of Shadow Nightwolf, Strike Force Scor
 Klassic Movie Raiden, MK1 Smoke, Ravenous Mileena, MK11 Fujin, MK1 Shang Tsung, Assassin Skarlet,
 MK1 Sub-Zero, Klassic Shang Tsung (Gold, Ascended X).
 
+**A-tier Diamond characters:** MK1 Geras, Klassic Raiden, Nightmare Ghostface, MK11 Rain,
+Hanzo Hasashi Scorpion (Gold, Ascended X), Klassic Movie Johnny Cage, Hellspawn Scorpion,
+Ace of Knaves The Joker, MK11 Jade, MK11 Sub-Zero, Klassic Movie Sonya Blade, MK11 Nightwolf,
+Black Dragon Kabal, MK11 Raiden, Black Dragon Tremor, Guardian Terminator.
+
+**B-tier Diamond characters:** MK1 Mileena, Assassin Kitana, MK II Movie Shao Kahn, MK1 Kenshi,
+Black Dragon Erron Black, MK11 Shang Tsung, Fire God Liu Kang, Circle of Shadow Liu Kang, MK11 Kabal,
+Kold Sub-Zero, Circle of Shadow Sub-Zero, Day of the Dead Erron Black, Klassic Reptile, Klassic Baraka,
+Dark Fate Terminator, Nightmare Freddy Krueger, Edenian Blood Sindel (Gold, Ascended X), Kold Skarlet,
+MK11 Skarlet, Assassin Jade, Kold Sonya Blade, Day of the Dead Kitana.
+
+**C-tier Diamond characters:** Kold Scorpion, Strike Force Cassie Cage, Ronin Kenshi, Day of the Dead Jade,
+Klassic Noob Saibot (Gold, Ascended X), Klassic Sub-Zero (Gold, Ascended X), Klassic Goro,
+Dark Raiden (Gold, Ascended X), Circle of Shadow Kung Lao, Nightmare Jason Voorhees, Nightmare Leatherface,
+Klassic Jax Briggs, Circle of Shadow Jax Briggs, Ronin Takeda, Ronin Kitana.
+
+**Lowest tier, "Unviable / No Niche" (Diamonds the list sees no real use for):** Konqueror Shao Kahn,
+Black Dragon Kano, Circle of Shadow Quan Chi, Circle of Shadow Kitana, Wretch D'Vorah.
+
+The full Diamond list has 85 entries: 10 Top 10, 17 S, 16 A, 22 B, 15 C and 5 Unviable. Six of them are
+Gold characters at Ascended X: Klassic Shang Tsung (S), Hanzo Hasashi Scorpion (A), Edenian Blood Sindel (B),
+and Klassic Noob Saibot, Klassic Sub-Zero and Dark Raiden (C).
+
 ## Full tier lists
 
 The complete rankings are images in the original post, without names. They are being transcribed tier
-by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: the complete Gold character list, and
-Diamond characters Top 10 and S. Not yet transcribed: the lower Diamond tiers and both equipment lists.
+by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: the complete Gold and Diamond character
+lists. Not yet transcribed: both equipment lists.
