@@ -22,6 +22,7 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 import embeddings
+import tier_cards
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -89,6 +90,8 @@ def load_documents() -> list[dict]:
         })
     for path in sorted(SOURCES_DIR.glob("*/*.md")):
         meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
+        if meta.get("character_cards") == "yes":
+            body = body.rstrip() + "\n\n" + tier_cards.build_cards(meta, body)
         docs.append({
             "title": meta.get("title", path.stem),
             "url": meta.get("url", ""),

@@ -5,6 +5,7 @@ url: https://www.reddit.com/r/mkxmobile/comments/1x03c48/74_tierlist_kollab/
 posted: 2026-10            # approximate: Reddit showed "2 months ago" on 2026-12-05
 added: 2026-12-05
 game_version: 7.4          # may be outdated once update 7.5 is released
+character_cards: yes       # build_index.py adds a short placement card per character (src/tier_cards.py)
 topics: [tier list, diamond characters, gold characters, equipment, ascension, what to prioritize, worst characters, fool's gold, community opinion]
 ---
 
@@ -56,7 +57,7 @@ and Edenian Blood Sindel (per the official 7.4 patch notes). In the tier list, *
 (Ascended 10)**, their maximum Ascension, and at that level they are ranked against Diamond characters.
 Its advice is **not** to ascend any of them:
 
-- **AX Klassic Noob (High C):** a small improvement, but can't keep up with other Diamonds.
+- **AX Klassic Noob Saibot (High C):** a small improvement, but can't keep up with other Diamonds.
 - **AX Edenian Blood Sindel (Low B):** good power steal but too slow to set up.
 - **AX Dark Raiden (Mid C):** strongly advised against; described as doing almost no damage.
 

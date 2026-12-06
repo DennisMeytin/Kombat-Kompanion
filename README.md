@@ -361,6 +361,31 @@ ties for the best ranking quality (MRR) at a third of bge-base's size, so it is 
    side: generate a short card per character ("Dark Raiden: B tier on the Gold list; at Ascended X, C tier on
    the Diamond list; the list advises against ascending him"), which helps any retriever.
 
+### Character cards (December 6)
+
+With the full Gold and Diamond tier lists transcribed (172 entries), **`src/tier_cards.py`** generates
+one short section per character and adds it to the tier list document at index time. Each card gives
+the character's rarity, their tier on each list (including Gold characters ranked at Ascended X on the
+Diamond list), the full tier order so "A tier" has a meaning, and any of the list's notes that name
+them (new-character predictions, Ascension advice). The cards are built from the hand-checked summary
+itself, so they never disagree with it. A summary opts in with `character_cards: yes` in its front
+matter. This adds 166 cards.
+
+| Retriever | Before cards | After cards |
+|---|---|---|
+| TF-IDF | 27/35, MRR 0.62 | 28/35, MRR 0.65 |
+| **Embed (default)** | 30/35, MRR 0.80 | **32/35, MRR 0.83** |
+| Hybrid | 29/35, MRR 0.74 | 30/35, MRR 0.77 |
+
+(Hit@6 and MRR.) Both character-name questions are now answered from the tier list with every retriever,
+and no other question got worse. For "should I ascend dark raiden", Claude now answers "probably not",
+citing the list's advice against it and his tier on both lists, and still mentions the niche uses the wiki
+describes. The three remaining misses are "what changed in the latest update" (a date question, next on
+the list), the Talent Tree order, and event tower bosses.
+
+Only two test questions are about character names, so this confirms the fix works but says little about
+how often it matters. More name questions would be needed to measure that.
+
 
 ---
 
