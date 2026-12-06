@@ -56,15 +56,15 @@ The system is a standard RAG pipeline:
 
 ```
  Fandom wiki (MediaWiki API) ──┐
-                               ├─> clean text ─> chunk by section ─> embed ─> vector store
- Community summaries ──────────┘                                               │
- (patch notes, Reddit posts)                                                   v
+ Official help center (API) ───┼─> clean text ─> chunk by section ─> embed ─> vector store
+ Hand-written summaries ───────┘                                               │
+ (Reddit posts, official FAQs)                                                 v
  Player question ─> embed ─> retrieve top-k passages ─> Claude writes answer with citations
 ```
 
 | Stage | Prototype (now) | Final version (Dec 18) |
 |---|---|---|
-| Data collection | Fandom wiki via its MediaWiki API, about 300 pages: characters, equipment, currencies, challenges, buffs and debuffs | Same, plus hand-written summaries of patch notes and selected Reddit posts, and a refresh script |
+| Data collection | Fandom wiki via its MediaWiki API, about 300 pages: characters, equipment, currencies, challenges, buffs and debuffs | Same, plus the official help center (patch notes, guides, FAQs), hand-written summaries of selected Reddit posts, and a refresh script. *(Help center and first summaries added Dec 5.)* |
 | Chunking | Split by section heading, about 1,000 characters, one-paragraph overlap | Tune chunk size based on evaluation results |
 | Retrieval | TF-IDF keyword vectors and cosine similarity (scikit-learn) | Neural embeddings (sentence-transformers) in a vector database (ChromaDB), compared against the TF-IDF baseline |
 | Generation | Not yet: the demo shows the retrieved passages | Claude via the Anthropic API, with a system prompt that requires citations and refusal when the sources don't cover a question |
@@ -87,7 +87,8 @@ Every source was checked before use. These rules apply to the whole project:
 | Source | Decision | Reason |
 |---|---|---|
 | [MK Mobile Fandom wiki](https://mortalkombatx-mobile.fandom.com/) | **Used**, through the official MediaWiki API | The wiki's robots.txt allows API access. Content is CC BY-SA, so every answer credits and links its source. About 500 articles, actively maintained. |
-| [mortalkombatmobile.com](https://mortalkombatmobile.com/) (official patch notes) | **Not scraped** | Its robots.txt disallows all crawlers (`Disallow: /`). Instead, I will write short summaries of recent patch notes myself, each linking to the original post. |
+| [Official MK Mobile help center](https://mortalkombatgamessupport.wbgames.com/hc/en-us/categories/360000121408-Mortal-Kombat-Mobile) (WB Games support) | **Used**, through its public help-center API | Hosts the official patch notes (37 articles), game-mode guides and FAQs. Its robots.txt allows the articles and the API. Each article keeps its publication date, so the bot can tell new information from old. Troubleshooting and account-management articles are skipped. |
+| [mortalkombatmobile.com](https://mortalkombatmobile.com/) | **Not scraped** | Its robots.txt disallows all crawlers (`Disallow: /`). Not needed: the same official patch notes are published on the help center above. |
 | Reddit (MK Mobile community) | **Used, as hand-picked post summaries** | Community guides and advice threads are some of the most useful information for returning players. Reddit's robots.txt blocks scraping, and its API requires approval and restricts AI use of content, so there is no automated collection. Instead I pick helpful, current posts and write short summaries in my own words, each with a link to the post and the post's date. Usernames are not included. |
 | Discord | **Not used yet** | Discord's terms prohibit scraping and self-bots on every server, public or private. I am asking the community server's moderators whether selected guide channels can be summarized and credited in the same way as Reddit. It will only be added with their written permission. |
 
@@ -102,7 +103,7 @@ Every source was checked before use. These rules apply to the whole project:
 
 **Don't:**
 
-- Scrape sites that disallow it (the official site, Reddit, Discord), or use community content without permission where it is required.
+- Scrape sites that disallow it (mortalkombatmobile.com, Reddit, Discord), or use community content without permission where it is required.
 - Republish scraped content wholesale. The bot summarizes and links back.
 - Give advice on cheats, exploits, account sharing or anything else against the game's rules.
 - Present the project as official.
@@ -119,7 +120,7 @@ Every source was checked before use. These rules apply to the whole project:
 | Dates | Work |
 |---|---|
 | Dec 4 | Proposal, scraper, baseline index and retrieval demo (this milestone) |
-| Dec 5–9 | Embeddings and ChromaDB, Claude answer generation, patch-note and Reddit post summaries |
+| Dec 5–9 | Official help center added (Dec 5), Reddit post summaries, embeddings and ChromaDB, Claude answer generation |
 | Dec 10–13 | Test question set, evaluation, chunking and prompt tuning |
 | Dec 14–16 | Streamlit chat interface |
 | Dec 17–18 | Final results, README write-up, submission |
@@ -142,7 +143,8 @@ cd kombat-kompanion
 python -m pip install -r requirements.txt
 
 python src/scrape_wiki.py              # ~5-8 minutes (one request per second)
-python src/build_index.py
+python src/scrape_support.py           # official help center, a few seconds
+python src/build_index.py              # also indexes the hand-written summaries in sources/
 python src/search.py "what are koins used for"
 python src/search.py                   # interactive mode
 ```
@@ -174,7 +176,8 @@ Example output:
       Koins are an in-game currency used for buying all the bronze and silver characters, as
       well as certain gold characters, such as Raiden/Thunder God. Koins are also used to buy
       a few packs, Upgrades, support cards, and buy through Challenge Mode. ...
-      Source: https://mortalkombatx-mobile.fandom.com/wiki/Koins  (scraped 2026-12-05)
+      Source: https://mortalkombatx-mobile.fandom.com/wiki/Koins
+      (Fandom wiki, collected 2026-12-05)
 ```
 
 **What this tells me for the rest of the project:**
@@ -183,6 +186,44 @@ Example output:
 2. **Refusal needs more than a score cutoff.** A single similarity threshold can't reliably tell "off-topic" from "on-topic but worded differently". The final version will also have Claude judge whether the retrieved passages actually answer the question.
 3. **Small chunks make weak results.** Many top hits are short "Trivia" lines with little useful content. The next step is to filter or merge very small sections and tune chunk size.
 4. **The wiki covers the basics well, but not "what should I do" advice.** It describes characters and items but rarely says what to prioritize. That advice will come from combining facts across pages in the LLM step, plus the patch-note and Reddit summaries, which is where most practical "spend this, skip that" advice lives. This is the main risk to watch.
+
+### Progress after milestone 1 (December 5)
+
+**New source: the official help center.** While looking for an explanation of the Kombat Pass, I found
+that WB Games' support site for MK Mobile publishes the official patch notes, game-mode guides
+(Krypt, Klash Towers, Realm Klash, Kameos, event towers) and FAQs (Kombat Pass, free Souls, Webstore).
+Unlike mortalkombatmobile.com, it allows automated access, so **`src/scrape_support.py`** reads it
+through its public API: **65 articles**, including every patch note up to Hotfix 7.4.1 (October 28, 2026).
+This fills the gap from point 4 above: the wiki describes things, the official guides explain how
+systems work and what is new.
+
+**First hand-written summaries** are in [`sources/`](sources/README.md): one Reddit post (the current
+season's event schedule) and one official FAQ with my own notes as a player. Each file records the link,
+publication date and, for time-limited events, a `valid_until` date.
+
+**Index now:** 358 documents, 2,716 chunks. `src/search.py` shows each result's source type and date,
+and marks events whose `valid_until` date has passed as **ENDED**.
+
+| Source | Documents | Chunks |
+|---|---|---|
+| Fandom wiki | 291 | 2,044 |
+| Official help center | 65 | 666 |
+| Hand-written summaries | 2 | 6 |
+
+Same TF-IDF retriever, more questions:
+
+| Question | Top result | Verdict |
+|---|---|---|
+| "is the kombat pass worth it" | Official Kombat Pass FAQs (score 0.30) | **Fixed by the new source.** The wiki had nothing on this. |
+| "how do I earn free souls" | Official "How Do I Earn Free Souls" FAQ (score 0.38) | Correct. |
+| "what is realm klash" | Patch notes 6.2, "Remastered Faction Wars", and the Klash Towers guide (0.28) | Correct. A newer system the wiki barely covers. |
+| "how do I get equipment" | Equipment trivia, then the official Event Tower & Equipment Guide (#2) | Better: a correct passage is now in the top 3. |
+| "what changed in the latest update" | 9th Anniversary article, then patch 7.0 (score 0.10) | **Miss.** Patch 7.4.1 is in the index, but keyword search has no idea what "latest" means. |
+| "what events are running right now" | Old tower events from 2019–2023 | **Miss.** The current season schedule is in the index, but "right now" is about dates, not words. |
+
+**New lesson:** questions about *time* ("latest", "right now", "this season") are common and can't be
+answered by matching words. The final version needs date-aware retrieval: sort or boost results by
+publication date and hide events that have ended. Every document now carries the dates needed for that.
 
 ---
 
@@ -193,4 +234,6 @@ To be completed for the final submission on December 18.
 ## Credits
 
 Game information: [Mortal Kombat Mobile Fandom wiki](https://mortalkombatx-mobile.fandom.com/) contributors, licensed
-[CC BY-SA](https://www.fandom.com/licensing). Mortal Kombat is a trademark of Warner Bros. Entertainment Inc.
+[CC BY-SA](https://www.fandom.com/licensing); official articles from the
+[Mortal Kombat Games Support](https://mortalkombatgamessupport.wbgames.com/hc/en-us/categories/360000121408-Mortal-Kombat-Mobile)
+help center (WB Games), summarized and linked; community posts from r/mkxmobile, summarized and linked. Mortal Kombat is a trademark of Warner Bros. Entertainment Inc.

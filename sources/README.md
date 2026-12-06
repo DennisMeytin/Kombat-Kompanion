@@ -13,9 +13,12 @@ so they are part of the repo.
 ```
 sources/
   reddit/        summaries of r/mkxmobile posts
-  official/      summaries of official WB Games support FAQs
-  patch_notes/   summaries of official patch notes (mortalkombatmobile.com)
+  official/      summaries of official WB Games support FAQs, with my own notes as a player
 ```
+
+The official patch notes, guides and FAQs themselves are collected automatically by
+`src/scrape_support.py` from the WB Games help center, so they don't need hand-written summaries.
+A summary here is only worth writing when it adds something, such as a player's perspective.
 
 ## File format
 
@@ -24,7 +27,7 @@ One Markdown file per source, with a metadata header:
 ```markdown
 ---
 title: Short descriptive title
-source: reddit | official | patch_notes | discord
+source: reddit | official | discord
 url: https://link-to-the-original
 posted: 2026-11-10          # when the original was published
 added: 2026-12-05           # when the summary was written
