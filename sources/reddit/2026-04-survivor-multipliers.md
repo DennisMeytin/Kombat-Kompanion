@@ -1,0 +1,65 @@
+---
+title: "Survivor mode: how it works and how score multipliers stack"
+source: reddit
+url: https://www.reddit.com/r/mkxmobile/comments/1s8w7f8/with_team_survivor_multipliers_coming_remember/
+posted: 2026-04            # approximate: Reddit showed "8 months ago" on 2026-12-05
+added: 2026-12-05
+topics: [survivor, realm klash, multiplayer, multipliers, bonus characters, featured characters, score, points, drahmins mask]
+---
+
+**Community post and player notes, not official.** A post on r/mkxmobile ("With Team Survivor Multipliers
+Coming Remember This") shares a table of Survivor scores for every combination of bonus characters, and
+advises splitting teams up so the multipliers are not wasted.
+
+## How Survivor mode works
+
+**Player note (project author, from playing the game):**
+
+- Survivor is a multiplayer mode with four difficulties: **Normal, Hard, Fatal and Elder**.
+- A run is a series of fights that get harder as you go. You bring **3 characters**, and the characters and
+  their equipment are **locked in** once the run starts.
+- **Health carries over** between fights. If a character dies, they must be revived or stay dead for the
+  rest of the run, and their score bonus is probably lost too.
+- **Equipment can break** during a run.
+- After the run, surviving characters and Kameos are locked, and dead characters stay dead, **until the
+  weekly reset**.
+- Some equipment affects Survivor specifically. For example, **Drahmin's Mask** adds a **15% battle rating
+  bonus**. (According to the Fandom wiki, Drahmin's Mask is an older Epic that used to drop from Faction
+  Wars. The official patch notes for update 5.4, July 2024, added it as a possible Krypt battle reward.)
+
+According to the Fandom wiki's Realm Klash page, **featured characters** give a multiplier to the points
+earned in Survivor, and **10x is the maximum** multiplier.
+
+## Survivor scores by bonus characters (from the post)
+
+Scores for a full run **without Drahmin's Mask**. Each entry is the bonus on each of the three team members:
+5.0x, 3.0x or 1.6x, or NB for "no bonus kard."
+
+| Bonus on the 3 characters | Elder | Fatal | Hard | Normal |
+|---|---|---|---|---|
+| Maximum (10x) | 5.02M | 2.55M | 1.26M | 647K |
+| 3.0x, 3.0x, NB | | 2.29M | 1.13M | 582K |
+| 5.0x, 1.6x, NB | 4.02M | 2.04M | 1.0M | |
+| 3.0x, 1.6x, 1.6x | | 1.95M | 967K | 497K |
+| 5.0x, NB, NB | 2.51M | 1.27M | 630K | |
+| 3.0x, 1.6x, NB | | 1.22M | 604K | 310K |
+| 1.6x, 1.6x, 1.6x | 2.05M | 1.04M | 516K | 265K |
+| 3.0x, NB, NB | | 765K | 378K | 194K |
+| 1.6x, 1.6x, NB | 1.28M | 652K | 322K | 165K |
+| 1.6x, NB, NB | 804K | 408K | 201K | 103K |
+| NB, NB, NB (no bonus) | 502K | 255K | 126K | 64K |
+
+Blank cells were not listed in the post for that difficulty.
+
+## How the multipliers stack
+
+Worked out from the table (the project author agrees but has not tested it in detail):
+
+- **Multipliers multiply together.** On Elder, no bonus gives 502K. Two 1.6x characters give about 2.56x
+  (1.6 × 1.6) for 1.28M, three give about 4.1x for 2.05M, and 5.0x with 1.6x gives 8x for 4.02M. On Fatal,
+  two 3.0x characters give 9x: 2.29M versus a 255K base.
+- **The total is capped at 10x.** Any combination above 10x scores the same as the maximum row.
+
+**The post's advice:** break up your teams and use bonus characters separately. Because the total caps at
+10x, stacking strong bonuses on one team wastes the excess. For example, 5.0x × 3.0x would be 15x, but it
+only counts as 10x. Spreading bonus characters across separate teams or runs gets more total points.
