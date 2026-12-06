@@ -103,6 +103,7 @@ def html_to_text(html: str) -> str:
         cell.append(" | ")
 
     text = soup.get_text()
+    text = text.replace("\xa0", " ").replace("​", "").replace("﻿", "")  # non-breaking / zero-width spaces
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"( \| )+\s*\n", "\n", text)  # drop trailing table separators
     text = re.sub(r" *\n *", "\n", text)

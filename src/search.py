@@ -11,6 +11,7 @@ Usage:
 
 import sys
 import textwrap
+from datetime import date
 from pathlib import Path
 
 import joblib
@@ -34,6 +35,27 @@ def search(index: dict, query: str, k: int = TOP_K) -> list[tuple[float, dict]]:
     return [(float(scores[i]), index["chunks"][i]) for i in top if scores[i] >= MIN_SCORE]
 
 
+SOURCE_LABELS = {
+    "fandom_wiki": "Fandom wiki",
+    "official_help_center": "Official help center",
+    "summary_official": "Summary of official FAQ",
+    "summary_reddit": "Summary of Reddit post",
+    "summary_patch_notes": "Summary of patch notes",
+}
+
+
+def provenance(c: dict) -> str:
+    """Source type plus the most relevant date, flagging time-limited content that has ended."""
+    parts = [SOURCE_LABELS.get(c.get("source", ""), c.get("source", "source"))]
+    if c.get("posted"):
+        parts.append(f"posted {c['posted']}")
+    if c.get("valid_until"):
+        ended = c["valid_until"] < date.today().isoformat()
+        parts.append(f"{'ENDED' if ended else 'runs until'} {c['valid_until']}")
+    parts.append(f"collected {c.get('collected') or c.get('scraped_at', '')[:10]}")
+    return ", ".join(parts)
+
+
 def show(query: str, results: list[tuple[float, dict]]) -> None:
     print(f"\nQ: {query}")
     if not results:
@@ -44,7 +66,8 @@ def show(query: str, results: list[tuple[float, dict]]) -> None:
         snippet = textwrap.shorten(" ".join(body.split()), 300, placeholder=" ...")
         print(f"\n  [{rank}] {c['title']} > {c['section']}   (score {score:.2f})")
         print(textwrap.indent(textwrap.fill(snippet, 88), "      "))
-        print(f"      Source: {c['url']}  (scraped {c['scraped_at'][:10]})")
+        print(f"      Source: {c['url']}")
+        print(f"      ({provenance(c)})")
 
 
 def main() -> None:

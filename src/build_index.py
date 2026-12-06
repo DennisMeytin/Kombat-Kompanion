@@ -1,8 +1,10 @@
-"""Chunk the scraped wiki pages and build a searchable retrieval index.
+"""Chunk all collected sources and build a searchable retrieval index.
 
 Pipeline step 2 of the RAG system:
-    data/raw/*.json  ->  chunks (by section, ~1,000 characters, with overlap)
-                     ->  TF-IDF vectors  ->  data/index/
+    data/raw/*.json      (Fandom wiki pages + official help-center articles, scraped)
+    sources/**/*.md      (hand-written summaries of Reddit posts, official FAQs, ...)
+        ->  chunks (by section, ~1,000 characters, with overlap)
+        ->  TF-IDF vectors  ->  data/index/
 
 This first version uses TF-IDF (keyword-weighted) vectors as a baseline retriever.
 The final version will swap in neural embeddings plus a vector database and compare
@@ -21,6 +23,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
+SOURCES_DIR = ROOT / "sources"
 INDEX_DIR = ROOT / "data" / "index"
 
 CHUNK_CHARS = 1000      # target chunk size
@@ -49,21 +52,70 @@ def chunk_section(body: str) -> list[str]:
     return chunks
 
 
-def build_chunks() -> list[dict]:
-    chunks = []
+def clean(text: str) -> str:
+    """Normalize stray non-breaking and zero-width spaces left in older scrapes."""
+    return text.replace("\xa0", " ").replace("​", "").replace("﻿", "")
+
+
+def parse_front_matter(md: str) -> tuple[dict, str]:
+    """Split a '---' metadata header (simple 'key: value' lines) from the Markdown body."""
+    meta: dict = {}
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", md, flags=re.S)
+    if not m:
+        return meta, md
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            value = value.split(" #", 1)[0].strip().strip('"')  # drop trailing comments and quotes
+            meta[key.strip()] = value
+    return meta, md[m.end():]
+
+
+def load_documents() -> list[dict]:
+    """Every document as {title, url, source, posted, valid_until, collected, text}."""
+    docs = []
     for path in sorted(RAW_DIR.glob("*.json")):
         page = json.loads(path.read_text(encoding="utf-8"))
-        for heading, body in split_sections(page["text"]):
+        docs.append({
+            "title": page["title"],
+            "url": page["url"],
+            "source": page.get("source", "fandom_wiki"),
+            "posted": page.get("posted", ""),
+            "valid_until": "",
+            "collected": page["scraped_at"][:10],
+            "text": clean(page["text"]),
+        })
+    for path in sorted(SOURCES_DIR.glob("*/*.md")):
+        meta, body = parse_front_matter(path.read_text(encoding="utf-8"))
+        docs.append({
+            "title": meta.get("title", path.stem),
+            "url": meta.get("url", ""),
+            "source": f"summary_{meta.get('source', path.parent.name)}",
+            "posted": meta.get("posted", "") if meta.get("posted") != "unknown" else "",
+            "valid_until": meta.get("valid_until", ""),
+            "collected": meta.get("added", ""),
+            "text": clean(body),
+        })
+    return docs
+
+
+def build_chunks() -> list[dict]:
+    chunks = []
+    for doc in load_documents():
+        for heading, body in split_sections(doc["text"]):
             for i, text in enumerate(chunk_section(body)):
                 chunks.append({
-                    "id": f"{page['title']}#{heading}#{i}",
-                    "title": page["title"],
+                    "id": f"{doc['title']}#{heading}#{i}",
+                    "title": doc["title"],
                     "section": heading,
-                    "url": page["url"],
-                    "scraped_at": page["scraped_at"],
+                    "url": doc["url"],
+                    "source": doc["source"],
+                    "posted": doc["posted"],
+                    "valid_until": doc["valid_until"],
+                    "collected": doc["collected"],
                     # Prefix the page title so a chunk about "Scorpion" still
                     # matches a query for Scorpion even if the body never names him.
-                    "text": f"{page['title']} - {heading}\n{text}",
+                    "text": f"{doc['title']} - {heading}\n{text}",
                 })
     return chunks
 
@@ -88,8 +140,14 @@ def main() -> None:
 
     pages = len({c["title"] for c in chunks})
     sizes = sorted(len(c["text"]) for c in chunks)
-    print(f"Indexed {len(chunks)} chunks from {pages} pages "
+    print(f"Indexed {len(chunks)} chunks from {pages} documents "
           f"(median chunk {sizes[len(sizes) // 2]} chars, vocabulary {len(vectorizer.vocabulary_):,} terms)")
+    by_source: dict[str, set] = {}
+    for c in chunks:
+        by_source.setdefault(c["source"], set()).add(c["title"])
+    for source, titles in sorted(by_source.items()):
+        n = sum(1 for c in chunks if c["source"] == source)
+        print(f"  {source:<24} {len(titles):>4} documents  {n:>5} chunks")
     print(f"Saved to {INDEX_DIR / 'tfidf_index.joblib'}")
 
 
