@@ -14,8 +14,9 @@ Kombat Kompanion is a RAG chatbot that helps new, returning and current Mortal K
 players find game information in one place, with sources cited. The proposal is in Section 1.
 The initial work, in Section 2, is a Fandom wiki scraper using the MediaWiki API (291 pages
 collected), section-based chunking, and a TF-IDF retrieval demo, with first results and lessons
-learned. Next steps are embeddings with ChromaDB, Claude-generated answers with citations, an
-evaluation question set, and a Streamlit chat app.
+learned. Since then it has added the official help center, hand-written Reddit summaries, and
+Claude-generated answers with citations (`src/answer.py`). Next steps are embeddings with ChromaDB,
+date-aware retrieval, an evaluation question set, and a Streamlit chat app.
 
 ---
 
@@ -67,7 +68,7 @@ The system is a standard RAG pipeline:
 | Data collection | Fandom wiki via its MediaWiki API, about 300 pages: characters, equipment, currencies, challenges, buffs and debuffs | Same, plus the official help center (patch notes, guides, FAQs), hand-written summaries of selected Reddit posts, and a refresh script. *(Help center and first summaries added Dec 5.)* |
 | Chunking | Split by section heading, about 1,000 characters, one-paragraph overlap | Tune chunk size based on evaluation results |
 | Retrieval | TF-IDF keyword vectors and cosine similarity (scikit-learn) | Neural embeddings (sentence-transformers) in a vector database (ChromaDB), compared against the TF-IDF baseline |
-| Generation | Not yet: the demo shows the retrieved passages | Claude via the Anthropic API, with a system prompt that requires citations and refusal when the sources don't cover a question |
+| Generation | Added Dec 6: `src/answer.py` | Claude via the Anthropic API, with a system prompt that requires citations and refusal when the sources don't cover a question |
 | Interface | Command line | Streamlit chat app |
 | Evaluation | Spot checks | A test set of about 30 questions with known answers |
 
@@ -77,7 +78,7 @@ The system is a standard RAG pipeline:
 - **requests** and **BeautifulSoup**: wiki API access and HTML cleanup
 - **scikit-learn**: TF-IDF baseline retriever
 - **sentence-transformers** and **ChromaDB** (planned): embeddings and vector store
-- **Anthropic API (Claude)** (planned): answer generation
+- **Anthropic API (Claude)**: answer generation
 - **Streamlit** (planned): chat interface
 
 ### Data sources and ground rules
@@ -152,7 +153,7 @@ python src/search.py                   # interactive mode
 Scraped data is not committed to the repo (`data/` is in `.gitignore`), so the
 scraper has to be run first. To try it quickly, `python src/scrape_wiki.py --limit 40` fetches a small sample.
 
-The Anthropic API key is not needed yet. When the generation step is added, copy
+The Anthropic API key is only needed for `src/answer.py` (added December 6, see below). Copy
 `.env.example` to `.env` and put the key there. `.env` is ignored by git.
 
 ### First results
@@ -224,6 +225,47 @@ Same TF-IDF retriever, more questions:
 **New lesson:** questions about *time* ("latest", "right now", "this season") are common and can't be
 answered by matching words. The final version needs date-aware retrieval: sort or boost results by
 publication date and hide events that have ended. Every document now carries the dates needed for that.
+
+### Progress: Claude writes the answers (December 6)
+
+**More hand-written summaries.** `sources/reddit/` now has five Reddit summaries: the season schedule,
+the 7.4 community tier list (Gold and Diamond Top 10 and S tiers so far), a free-to-play beginner guide,
+the Battle Mode tower list, and Survivor score multipliers. Community numbers were checked by
+recalculating them, and four arithmetic mistakes in the Survivor charts were corrected. The index now
+has **362 documents and 2,758 chunks**.
+
+**Answer generation.** **`src/answer.py`** completes the RAG loop. It retrieves the top 6 passages and
+sends them to Claude (`claude-opus-5-5`, Anthropic Python SDK) with today's date and a system prompt
+that requires it to:
+
+- answer only from the passages, citing every claim as [1], [2], ...
+- say it doesn't know when the passages don't cover the question, instead of answering from memory;
+- label community opinion (Reddit, player notes) separately from official information;
+- point out ended events and information tied to old game versions;
+- answer off-topic questions with one sentence.
+
+After the answer, it lists each cited page with its source type and link. Requests use the API's
+server-side fallback, so if a safety filter declines a request, it is retried on a fallback model.
+
+```powershell
+copy .env.example .env                 # then put your Anthropic API key in .env
+python src/answer.py "how do survivor multipliers stack"
+python src/answer.py --show-passages "should I ascend dark raiden"   # also lists the passages used
+```
+
+First answers, same TF-IDF retriever:
+
+| Question | What Claude did | Verdict |
+|---|---|---|
+| "how do survivor multipliers stack" | Multiply-and-cap-at-10x rule with worked examples, labeled as community testing | Correct, every claim cited. |
+| "which gold characters are best" | Top 10 and S tier from the 7.4 tier list, noted as community opinion for the midgame | Correct. |
+| "best pizza topping" | "I only help with Mortal Kombat Mobile" | Correct refusal. The score cutoff alone let this through (lesson 2 above). |
+| "what events are running right now" | Said it can't tell what is running now, and flagged the 2023 patch notes it found as outdated | Honest, but the current season schedule was not retrieved. |
+| "should I ascend dark raiden" | Summarized the wiki's strengths and weaknesses, but said no source rates him | Honest, but **retrieval missed** the tier list's advice not to ascend him. |
+
+**Lesson:** Claude handles refusal, citations and dates well. The remaining errors are all retrieval
+misses, so the next steps are semantic embeddings and date-aware retrieval, measured on an evaluation
+question set.
 
 ---
 
