@@ -74,8 +74,24 @@ Lizard Noob Saibot, Edenian Blood Rain, Klassic Sonya Blade, Covert Ops Cassie C
 Klassic Ermac, Klassic Mileena, Klassic Jade, Slasher Jason Voorhees, Unstoppable Jason Voorhees,
 Nimble Reptile.
 
+## Best Diamond characters (endgame list)
+
+The Diamond list also includes Gold characters at **Ascended X** (Ascended 10), since at that level they
+compete with Diamonds. In the image they have a gold border; here they are marked "(Gold, Ascended X)".
+Names are listed in the order they appear in each tier.
+
+**Top 10 Diamond characters:** American Treasure Homelander, Darkest Knight Noob Saibot, Klassic Rain,
+MK1 Noob Saibot, MK11 Frost, Injustice 2 Raiden, MK11 Liu Kang, MK II Movie Scorpion, MK II Movie Kitana,
+Klassic Liu Kang.
+
+**S-tier Diamond characters:** Assassin Mileena, MK11 Scorpion, MK1 Scorpion, Strike Force Johnny Cage,
+Tormented Soul Spawn, MK11 Sindel, Circle of Shadow Nightwolf, Strike Force Scorpion, MK11 Noob Saibot,
+Klassic Movie Raiden, MK1 Smoke, Ravenous Mileena, MK11 Fujin, MK1 Shang Tsung, Assassin Skarlet,
+MK1 Sub-Zero, Klassic Shang Tsung (Gold, Ascended X).
+
 ## Full tier lists
 
 The complete rankings are images in the original post, without names. They are being transcribed tier
-by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: Gold characters Top 10 and S. Not yet
-transcribed: the rest of the Gold list, the Diamond character list, and both equipment lists.
+by tier in `notes/tierlist_7.4_names.md`. Transcribed so far: Gold characters Top 10 and S, and Diamond
+characters Top 10 and S. Not yet transcribed: the lower tiers of both character lists, and both equipment
+lists.

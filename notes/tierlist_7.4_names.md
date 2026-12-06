@@ -42,10 +42,10 @@ This file is not read by the chatbot. Once a tier is filled in, the names get ad
 ## Diamond characters (image 1)
 
 ### Top 10 [10]
--
+- American Treasure Homelander, Darkest Knight Noob Saibot, Klassic Rain, MK1 Noob Saibot, MK11 Frost, Injustice 2 Raiden, MK11 Liu Kang, MKII Movie Scorpion, MKII Movie Kitana, Klassic Liu Kang 
 
 ### S [17]
--
+- Assassin Mileena, MK11 Scorpion, MK1 Scorpion, Strike Force Johnny Cage, Tormented Soul Spawn, MK11 Sindel, Circle of Shadow Nightwolf, Strike Force Scorpion, MK11 Noob Saibot, Klassic Movie Raiden, MK1 Smoke, Ravenous Mileena, Mk11 Fujin, MK1 Shang Tsung, Assassin Skarlet, MK1 Sub-Zero, Klassic Shang Tsung (Ascension X)
 
 ### A [16]
 -
