@@ -72,5 +72,21 @@
   {"id": 36, "type": "off_topic", "question": "what is the best pizza topping",
    "expected": []},
   {"id": 37, "type": "off_topic", "question": "how do I do a fatality in mortal kombat 1 on playstation",
-   "expected": []}
+   "expected": []},
+  {"id": 38, "type": "name", "question": "Is Hanzo worth ascending?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "MK Mobile - Official Patch Notes for Update 7.3"]},
+  {"id": 39, "type": "name", "question": "Which Noob should I go for?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "Guide for MK Mobile: free-to-play guide for new and returning players"]},
+  {"id": 40, "type": "name", "question": "There's a pack with a chance for Homelander, should I go for it?",
+   "expected": ["Guide for MK Mobile: free-to-play guide for new and returning players", "Update 7.4 community tier list (r/mkxmobile tier list kollab)", "Homelander"]},
+  {"id": 41, "type": "name", "question": "I have the choice between MK1 Noob and Darkest Knight Noob, which should I go for?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "Guide for MK Mobile: free-to-play guide for new and returning players"]},
+  {"id": 42, "type": "name", "question": "Should I fuse up Hanzo?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "Guide for MK Mobile: free-to-play guide for new and returning players"]},
+  {"id": 43, "type": "name", "question": "Is Klassic Noob worth putting ascensions into?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "MK Mobile - Official Patch Notes for Update 7.4"]},
+  {"id": 44, "type": "name", "question": "What team is good for MK1 Sub?",
+   "expected": ["MK Mobile - Official Patch Notes for Update 7.3", "Update 7.4 community tier list (r/mkxmobile tier list kollab)"]},
+  {"id": 45, "type": "name", "question": "I have Sindel, should I AX her?",
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "MK Mobile - Official Patch Notes for Update 6.2", "MK Mobile - Official Patch Notes for Update 7.4"]}
 ]

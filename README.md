@@ -386,6 +386,25 @@ the list), the Talent Tree order, and event tower bosses.
 Only two test questions are about character names, so this confirms the fix works but says little about
 how often it matters. More name questions would be needed to measure that.
 
+**Eight more name questions, written by the project author** after the cards were built, in the way
+players actually ask: nicknames ("Hanzo", "MK1 Sub", "Klassic Noob"), slang ("should I AX her?") and
+comparisons ("MK1 Noob or Darkest Knight Noob?"). The test set now has 45 questions (43 answerable):
+
+| Retriever | All 43: Hit@3 / Hit@6 / MRR | Name questions (10): Hit@3 / Hit@6 / MRR |
+|---|---|---|
+| TF-IDF | 32 / 34 / 0.62 | 7 / 8 / 0.51 |
+| **Embed (default)** | **39 / 39 / 0.78** | 9 / 9 / 0.57 |
+| Hybrid | 35 / 37 / 0.75 | 8 / 9 / **0.72** |
+
+The embedding retriever finds the tier list for 7 of the 8 new questions, usually at rank 2 or 3 behind the
+wiki page for that character, which is fine because Claude sees the top 6. Hybrid ranks name questions
+best (MRR 0.72), because exact names are where keyword matching helps, but it still loses overall because of
+the time questions. The one miss is **"I have Sindel, should I AX her?"**: the embedding model doesn't know
+that "AX" is player slang for Ascended X, so it returns the MK11 Sindel wiki page. Keyword search ranks the
+tier list first only because the summary contains the literal letters "AX". Given the wrong passages,
+Claude answered honestly that it had no information about AX and asked which Sindel was meant. The next
+step adds a small glossary that expands player slang (AX, FX, DK, KP, ...) in the question before searching.
+
 
 ---
 
