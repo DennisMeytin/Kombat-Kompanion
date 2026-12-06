@@ -62,7 +62,8 @@ Worked out from the table (the project author agrees but has not tested it in de
 
 ## Points per fight: Elder and Fatal (charts posted in the comments)
 
-Charts shared in the same thread break down Elder and Fatal Survivor points fight by fight. They confirm the
+Charts shared in the same thread (posted about October 2026, later than the original post) break down Elder
+and Fatal Survivor points fight by fight. They confirm the
 multiply-and-cap rule above. The figures below were checked by recalculating every row. The charts have four
 arithmetic mistakes between them (one fight value on Elder and three totals), which are corrected here.
 
