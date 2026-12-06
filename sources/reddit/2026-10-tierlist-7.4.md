@@ -1,7 +1,7 @@
 ---
 title: "Update 7.4 community tier list (r/mkxmobile tier list kollab)"
 source: reddit
-url: https://www.reddit.com/r/mkxmobile/
+url: https://www.reddit.com/r/mkxmobile/comments/1x03c48/74_tierlist_kollab/
 posted: 2026-10            # approximate: Reddit showed "2 months ago" on 2026-12-05
 added: 2026-12-05
 game_version: 7.4          # may be outdated once update 7.5 is released
