@@ -4,22 +4,24 @@ Pipeline step 2 of the RAG system:
     data/raw/*.json      (Fandom wiki pages + official help-center articles, scraped)
     sources/**/*.md      (hand-written summaries of Reddit posts, official FAQs, ...)
         ->  chunks (by section, ~1,000 characters, with overlap)
-        ->  TF-IDF vectors  ->  data/index/
-
-This first version uses TF-IDF (keyword-weighted) vectors as a baseline retriever.
-The final version will swap in neural embeddings plus a vector database and compare
-the two (see README, "Planned approach").
+        ->  TF-IDF vectors (keyword search)      ->  data/index/tfidf_index.joblib
+        ->  neural embeddings (meaning search)   ->  data/index/embeddings.npz
 
 Usage:
-    python src/build_index.py
+    python src/build_index.py                      # both (embeddings take a minute or two)
+    python src/build_index.py --no-embeddings      # TF-IDF only, a few seconds
+    python src/build_index.py --model NAME         # embed with a different sentence-transformers model
 """
 
+import argparse
 import json
 import re
 from pathlib import Path
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
+
+import embeddings
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -121,6 +123,11 @@ def build_chunks() -> list[dict]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--no-embeddings", action="store_true", help="skip the neural embeddings")
+    parser.add_argument("--model", default=embeddings.DEFAULT_MODEL, help="sentence-transformers model")
+    args = parser.parse_args()
+
     chunks = build_chunks()
     if not chunks:
         raise SystemExit(f"No pages found in {RAW_DIR}. Run src/scrape_wiki.py first.")
@@ -149,6 +156,14 @@ def main() -> None:
         n = sum(1 for c in chunks if c["source"] == source)
         print(f"  {source:<24} {len(titles):>4} documents  {n:>5} chunks")
     print(f"Saved to {INDEX_DIR / 'tfidf_index.joblib'}")
+
+    if args.no_embeddings:
+        embeddings.EMBEDDINGS_PATH.unlink(missing_ok=True)  # don't leave vectors that no longer match
+        return
+    print(f"\nEmbedding {len(chunks)} chunks with {args.model} ...")
+    vectors = embeddings.embed_passages([c["text"] for c in chunks], args.model)
+    embeddings.save(vectors, [c["id"] for c in chunks], args.model)
+    print(f"Saved {vectors.shape[0]} x {vectors.shape[1]} vectors to {embeddings.EMBEDDINGS_PATH}")
 
 
 if __name__ == "__main__":

@@ -15,8 +15,9 @@ players find game information in one place, with sources cited. The proposal is 
 The initial work, in Section 2, is a Fandom wiki scraper using the MediaWiki API (291 pages
 collected), section-based chunking, and a TF-IDF retrieval demo, with first results and lessons
 learned. Since then it has added the official help center, hand-written Reddit summaries, and
-Claude-generated answers with citations (`src/answer.py`). Next steps are embeddings with ChromaDB,
-date-aware retrieval, an evaluation question set, and a Streamlit chat app.
+Claude-generated answers with citations (`src/answer.py`), a 37-question evaluation set, and
+semantic search with neural embeddings, which raised retrieval MRR from 0.62 to 0.80. Next steps are
+per-character summary cards, date-aware retrieval, and a Streamlit chat app.
 
 ---
 
@@ -77,7 +78,8 @@ The system is a standard RAG pipeline:
 - **Python 3.12**
 - **requests** and **BeautifulSoup**: wiki API access and HTML cleanup
 - **scikit-learn**: TF-IDF baseline retriever
-- **sentence-transformers** and **ChromaDB** (planned): embeddings and vector store
+- **sentence-transformers** and **NumPy**: embeddings, stored as a plain array (the plan named ChromaDB;
+  see "Semantic search" in Section 2 for why it wasn't needed)
 - **Anthropic API (Claude)**: answer generation
 - **Streamlit** (planned): chat interface
 
@@ -301,6 +303,64 @@ It even misses "what does bleed do", although the wiki has a Bleed page. An off-
 Mortal Kombat 1 on PlayStation scored 0.23, higher than many correct answers, which confirms that a score
 cutoff alone can't detect off-topic questions. These numbers are the baseline the embedding and hybrid
 retrievers will be compared against.
+
+### Semantic search with embeddings (December 6)
+
+`src/build_index.py` now also turns every chunk into a neural embedding (a vector that captures its
+meaning) with a [sentence-transformers](https://www.sbert.net/) model running locally on the CPU, so a
+question can match a passage that uses different words. `src/search.py` and `src/evaluate.py` support
+three retrievers:
+
+- **tfidf:** the keyword baseline.
+- **embed:** cosine similarity between the question's embedding and every chunk's embedding.
+- **hybrid:** both rankings merged with reciprocal rank fusion (each chunk scores the sum of
+  1 / (60 + rank) over the two lists), the standard way to combine keyword and semantic search.
+
+**No vector database.** The proposal planned to store embeddings in ChromaDB. With about 2,800 chunks, the
+embeddings are a 2,800 × 384 array (about 4 MB), and comparing a question against every chunk takes about
+a millisecond. That exact search is also more accurate than the approximate search vector databases use to
+stay fast on millions of items. A plain NumPy array is simpler, makes it easy to combine rankings and
+filter by date, and is one dependency fewer when deploying. A vector database would only pay off at much
+larger scale.
+
+**Choosing a model.** Three models were compared on the evaluation set (Hit@6 and MRR, embed / hybrid):
+
+| Model | Size | Embed | Hybrid |
+|---|---|---|---|
+| all-MiniLM-L6-v2 | 384 dimensions, ~90 MB | 31/35, 0.72 | 31/35, 0.69 |
+| **bge-small-en-v1.5** | 384 dimensions, ~130 MB | 30/35, **0.80** | 29/35, 0.74 |
+| bge-base-en-v1.5 | 768 dimensions, ~440 MB | 31/35, 0.80 | 31/35, 0.78 |
+
+The differences in Hit@6 are one question out of 35, which is within noise for a set this size. bge-small
+ties for the best ranking quality (MRR) at a third of bge-base's size, so it is the default.
+
+**Results with bge-small** (`python src/evaluate.py`):
+
+| Question type | TF-IDF | Embed | Hybrid |
+|---|---|---|---|
+| **All (35)** | 24 / 27 / 0.62 | **30 / 30 / 0.80** | 29 / 29 / 0.74 |
+| Facts (12) | 11 / 11 / 0.81 | 12 / 12 / 0.96 | 12 / 12 / 0.92 |
+| Advice (14) | 10 / 12 / 0.67 | 12 / 12 / 0.79 | 12 / 12 / 0.77 |
+| Time-based (4) | 1 / 1 / 0.25 | 3 / 3 / 0.58 | 1 / 1 / 0.25 |
+| Character names (2) | 0 / 1 / 0.10 | 0 / 0 / 0.00 | 1 / 1 / 0.25 |
+| Different wording (3) | 2 / 2 / 0.50 | 3 / 3 / 1.00 | 3 / 3 / 0.83 |
+
+(Each cell is Hit@3 / Hit@6 / MRR.)
+
+**What this shows:**
+
+1. **Embeddings fix the wording problem.** "Ascending" now finds Ascension, "get equipment" finds the
+   equipment guides, and "what does bleed do" finds the Bleed page. Fact questions went from MRR 0.81 to 0.96.
+2. **Embeddings even help with time questions** (3 of 4 found), because "events running right now" is close
+   in meaning to a season schedule. The hybrid loses this gain: keyword matches pull in old patch notes that
+   use the same words.
+3. **Hybrid search was expected to win, but didn't** on this data. Its one advantage is exact character
+   names, where keywords help. So the default retriever is now **embed**, and `answer.py` uses it.
+4. **Character names inside long lists are still the weak spot** for every method. "Dark Raiden" is one name
+   among dozens in the tier list, so the wiki's Dark Raiden page always wins. The planned fix is on the data
+   side: generate a short card per character ("Dark Raiden: B tier on the Gold list; at Ascended X, C tier on
+   the Diamond list; the list advises against ascending him"), which helps any retriever.
+
 
 ---
 

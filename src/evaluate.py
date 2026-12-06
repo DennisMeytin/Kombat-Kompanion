@@ -7,11 +7,12 @@ Metrics:
 - Hit@3: right page in the top 3 (what search.py shows).
 - Hit@6: right page in the top 6 (what answer.py gives Claude).
 - MRR: mean reciprocal rank of the first right page (1 = always first, 0 = never in the top 6).
-Off-topic questions have no right page; for those it reports the top score, which should be low.
+Off-topic questions have no right page and are not scored here; Claude handles them.
 
 Usage:
-    python src/evaluate.py             # summary plus one line per question
-    python src/evaluate.py --misses    # only list the questions that missed at 6
+    python src/evaluate.py                    # compare all retrievers, summary table
+    python src/evaluate.py --method hybrid    # one retriever, one line per question
+    python src/evaluate.py --method embed --misses
 """
 
 import json
@@ -19,7 +20,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from search import load_index, search
+from search import METHODS, load_index, search
 
 ROOT = Path(__file__).resolve().parent.parent
 QUESTIONS = ROOT / "eval" / "questions.json"
@@ -33,9 +34,60 @@ def first_hit_rank(results: list[tuple[float, dict]], expected: list[str]) -> in
     return None
 
 
+def run(index: dict, questions: list[dict], method: str) -> list[tuple[dict, int | None, list]]:
+    """(question, rank of first right page or None, results) for every answerable question."""
+    out = []
+    for q in questions:
+        if q["expected"]:
+            results = search(index, q["question"], k=K, method=method)
+            out.append((q, first_hit_rank(results, q["expected"]), results))
+    return out
+
+
+def scores(ranks: list[int | None]) -> tuple[int, int, float]:
+    hit3 = sum(1 for r in ranks if r and r <= 3)
+    hit6 = sum(1 for r in ranks if r)
+    mrr = sum(1 / r for r in ranks if r) / len(ranks)
+    return hit3, hit6, mrr
+
+
+def by_type(rows) -> dict[str, list]:
+    groups = defaultdict(list)
+    for q, rank, _ in rows:
+        groups["ALL"].append(rank)
+        groups[q["type"]].append(rank)
+    return groups
+
+
+def compare(index: dict, questions: list[dict]) -> None:
+    results = {m: by_type(run(index, questions, m)) for m in METHODS}
+    types = ["ALL"] + sorted(t for t in results[METHODS[0]] if t != "ALL")
+    print(f"{'type':10}{'n':>4}  " + "  ".join(f"{m + ' Hit@3/Hit@6/MRR':>28}" for m in METHODS))
+    for t in types:
+        n = len(results[METHODS[0]][t])
+        cells = []
+        for m in METHODS:
+            h3, h6, mrr = scores(results[m][t])
+            cells.append(f"{h3:>13}/{h6:<2}/{mrr:.2f}")
+        print(f"{t:10}{n:>4}  " + "  ".join(f"{c:>28}" for c in cells))
+
+
+def detail(index: dict, questions: list[dict], method: str, only_misses: bool) -> None:
+    rows = run(index, questions, method)
+    print(f"{'#':>3}  {'type':9} {'rank':>4}  question   ({method})")
+    for q, rank, results in rows:
+        if only_misses and rank is not None:
+            continue
+        top_title = results[0][1]["title"] if results else "(nothing)"
+        print(f"{q['id']:>3}  {q['type']:9} {str(rank or 'miss'):>4}  {q['question']}"
+              + ("" if rank == 1 else f"   [top: {top_title}]"))
+    h3, h6, mrr = scores([r for _, r, _ in rows])
+    print(f"\nHit@3 {h3}/{len(rows)}  Hit@6 {h6}/{len(rows)}  MRR {mrr:.2f}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    only_misses = "--misses" in sys.argv
+    args = sys.argv[1:]
     index = load_index()
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
 
@@ -45,35 +97,10 @@ def main() -> None:
             if title not in known_titles:
                 raise SystemExit(f"Question {q['id']}: expected page not in the index: {title!r}")
 
-    by_type = defaultdict(list)
-    print(f"{'#':>3}  {'type':9} {'rank':>4}  question")
-    for q in questions:
-        results = search(index, q["question"], k=K)
-        if not q["expected"]:
-            top = results[0][0] if results else 0.0
-            if not only_misses:
-                print(f"{q['id']:>3}  {q['type']:9}    -  {q['question']}  (off-topic; top score {top:.2f})")
-            continue
-        rank = first_hit_rank(results, q["expected"])
-        by_type[q["type"]].append(rank)
-        if only_misses and rank is not None:
-            continue
-        shown = str(rank) if rank else "miss"
-        top_title = results[0][1]["title"] if results else "(nothing)"
-        print(f"{q['id']:>3}  {q['type']:9} {shown:>4}  {q['question']}"
-              + ("" if rank == 1 else f"   [top: {top_title}]"))
-
-    def scores(ranks: list[int | None]) -> str:
-        n = len(ranks)
-        hit3 = sum(1 for r in ranks if r and r <= 3)
-        hit6 = sum(1 for r in ranks if r)
-        mrr = sum(1 / r for r in ranks if r) / n
-        return f"Hit@3 {hit3:>2}/{n:<2}  Hit@6 {hit6:>2}/{n:<2}  MRR {mrr:.2f}"
-
-    all_ranks = [r for ranks in by_type.values() for r in ranks]
-    print(f"\nAll answerable questions   {scores(all_ranks)}")
-    for qtype in sorted(by_type):
-        print(f"  {qtype:24} {scores(by_type[qtype])}")
+    if "--method" in args:
+        detail(index, questions, args[args.index("--method") + 1], "--misses" in args)
+    else:
+        compare(index, questions)
 
 
 if __name__ == "__main__":
