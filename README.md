@@ -15,10 +15,10 @@ players find game information in one place, with sources cited. The proposal is 
 The initial work, in Section 2, is a Fandom wiki scraper using the MediaWiki API (291 pages
 collected), section-based chunking, and a TF-IDF retrieval demo, with first results and lessons
 learned. Since then it has added the official help center, hand-written Reddit summaries, and
-Claude-generated answers with citations (`src/answer.py`), a 45-question evaluation set, semantic
+Claude-generated answers with citations (`src/answer.py`), a 50-question evaluation set, semantic
 search with neural embeddings, per-character tier list cards, a slang glossary and date-aware retrieval.
-Together these raised retrieval from 27 of 35 to 41 of 43 test questions answered in the top 6 (MRR 0.62
-to 0.84). The next step is a Streamlit chat app.
+Together these raised retrieval from 27 of 35 test questions answered in the top 6 (MRR 0.62) to 46 of 48
+(MRR 0.86). The next step is a Streamlit chat app.
 
 ---
 
@@ -456,6 +456,24 @@ Answers checked with Claude:
 **Caveat:** the time rules were written knowing the four time questions in the test set, so their perfect
 score is optimistic. New time questions written by someone else would be the fair test, as the name
 questions were for the character cards.
+
+**Five new time questions, written by the project author** without seeing the rules, in everyday wording
+(including the misspelling "combat pass"): "How long do I have to get the newest character this season?",
+"The newest combat pass is over when exactly?", "Are there any sales still active within the game?",
+"When are the tower events active this season?" and "Are towers still active?". The time detection
+recognized all five as questions about current events, and every retriever ranked the season schedule
+first. Since that schedule is currently the only document about a running event, this mainly confirms that
+the detection works on new phrasings; it would be a harder test with several overlapping events. Claude's
+answers used the dates correctly (for example "until December 22, about 16 days from today") and said
+plainly when the schedule gave no end date, as for the featured towers.
+
+The test set now has **50 questions** (48 answerable):
+
+| Retriever | Hit@3 / Hit@6 / MRR |
+|---|---|
+| TF-IDF | 41 / 42 / 0.73 |
+| **Embed (default)** | **46 / 46 / 0.86** |
+| Hybrid | 43 / 44 / 0.84 |
 
 **Remaining misses (2 of 43):** the Talent Tree order and event tower bosses. In both cases the answer is a
 line in the long beginner guide summary, and other pages that use the same words win.

@@ -88,5 +88,15 @@
   {"id": 44, "type": "name", "question": "What team is good for MK1 Sub?",
    "expected": ["MK Mobile - Official Patch Notes for Update 7.3", "Update 7.4 community tier list (r/mkxmobile tier list kollab)"]},
   {"id": 45, "type": "name", "question": "I have Sindel, should I AX her?",
-   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "MK Mobile - Official Patch Notes for Update 6.2", "MK Mobile - Official Patch Notes for Update 7.4"]}
+   "expected": ["Update 7.4 community tier list (r/mkxmobile tier list kollab)", "MK Mobile - Official Patch Notes for Update 6.2", "MK Mobile - Official Patch Notes for Update 7.4"]},
+  {"id": 46, "type": "time", "question": "How long do I have to get the newest character this season?",
+   "expected": ["Season of Assassins: season schedule and Assassin Mileena Kombat Pass"]},
+  {"id": 47, "type": "time", "question": "The newest combat pass is over when exactly?",
+   "expected": ["Season of Assassins: season schedule and Assassin Mileena Kombat Pass"]},
+  {"id": 48, "type": "time", "question": "Are there any sales still active within the game?",
+   "expected": ["Season of Assassins: season schedule and Assassin Mileena Kombat Pass"]},
+  {"id": 49, "type": "time", "question": "When are the tower events active this season?",
+   "expected": ["Season of Assassins: season schedule and Assassin Mileena Kombat Pass"]},
+  {"id": 50, "type": "time", "question": "Are towers still active?",
+   "expected": ["Season of Assassins: season schedule and Assassin Mileena Kombat Pass"]}
 ]
