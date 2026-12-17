@@ -6,7 +6,7 @@
 > Warner Bros. Games or NetherRealm Studios. Game information comes from the community-run
 > [Mortal Kombat Mobile Fandom wiki](https://mortalkombatx-mobile.fandom.com/) (CC BY-SA).
 
-**Status:** Project proposal and initial prototype (milestone 1). The final project is due December 18.
+**Status:** Final submission (December 18). Run the web app with `streamlit run app.py`; results are in Section 3.
 
 ## Summary
 
@@ -18,7 +18,9 @@ learned. Since then it has added the official help center, hand-written Reddit s
 Claude-generated answers with citations (`src/answer.py`), a 50-question evaluation set, semantic
 search with neural embeddings, per-character tier list cards, a slang glossary and date-aware retrieval.
 Together these raised retrieval from 27 of 35 test questions answered in the top 6 (MRR 0.62) to 46 of 48
-(MRR 0.86). The next step is a Streamlit chat app.
+(MRR 0.86). The final version is a Streamlit web app (`app.py`) that shows each answer's sources as cards, tier
+badges for the characters it mentions, and can read a screenshot from the game. Section 3 has the results
+and conclusions.
 
 ---
 
@@ -82,7 +84,7 @@ The system is a standard RAG pipeline:
 - **sentence-transformers** and **NumPy**: embeddings, stored as a plain array (the plan named ChromaDB;
   see "Semantic search" in Section 2 for why it wasn't needed)
 - **Anthropic API (Claude)**: answer generation
-- **Streamlit** (planned): chat interface
+- **Streamlit** and **Altair**: web app and charts
 
 ### Data sources and ground rules
 
@@ -475,15 +477,184 @@ The test set now has **50 questions** (48 answerable):
 | **Embed (default)** | **46 / 46 / 0.86** |
 | Hybrid | 43 / 44 / 0.84 |
 
-**Remaining misses (2 of 43):** the Talent Tree order and event tower bosses. In both cases the answer is a
+**Remaining misses (2 of 48):** the Talent Tree order and event tower bosses. In both cases the answer is a
 line in the long beginner guide summary, and other pages that use the same words win.
 
+### Web app and screenshots (December 17)
+
+Feedback from the course instructor on the December 6 state: the project works, but it is only text in
+a terminal; it could go in a visual direction, and a video would make it more visible. The final version
+does both: a web app with visual results, a screenshot feature, and a demo video.
+
+**`app.py`** is a Streamlit app with two tabs:
+
+- **Chat.** The answer streams in as Claude writes it. Below it:
+  - **Source cards**, one per cited page, colored by type (green = official, blue = wiki,
+    yellow = community). Each card shows the post date and marks events that have ended.
+  - **Tier badges** for every character whose tier list card is cited, showing their tier on the Gold
+    and Diamond lists. They are labeled as community opinion.
+  - An expandable list of all the passages Claude was given, for checking an answer.
+- **Results.** The evaluation numbers from this README as charts, with a table view.
+
+**Screenshots.** A player can attach a screenshot from the game and ask about it. Examples: their
+character collection ("which of these should I invest in?"), the Survivor bonus screen, the Krypt, or
+tower rewards. This takes two steps, so the advice still comes from the sources and not from Claude's
+memory of the game:
+
+1. Claude reads the image and returns structured JSON with three things:
+   - what screen it shows, including the game mode;
+   - the character names it can read (it is told not to guess names from the artwork);
+   - up to 8 facts printed on the screen, such as bonuses, requirements or rewards. It leaves out the
+     player's name and currency balances.
+2. Three sets of passages are combined:
+   - the passages for the question;
+   - passages found by searching for what the screen shows;
+   - the tier list card for each name: an exact match if one exists, otherwise the closest card found
+     by search.
+
+   Claude then answers with the screenshot and all of these passages. If a card's name differs from the
+   screenshot's, Claude is told to say which card it used.
+
+**Tests on real screenshots.** The project author supplied 31 screenshots from their own game. Five were
+tested:
+
+| Screenshot | What was read | What the search found |
+|---|---|---|
+| Character collection, 18 characters | All 18 names correct | All 18 tier list cards, exact name matches |
+| Survivor featured characters | Nightwolf x3.0–5.0 and Elder God class x1.6 bonuses, reward ranges | The Survivor multiplier summary, Nightwolf's card, the season schedule |
+| Krypt, Hard difficulty | Recommended Fusion VII (Gold) / V (Diamond), Hearts bonus maxed | The official Krypt guide and the beginner guide's Krypt section |
+| Earthrealm Tower rewards | All 4 reward characters | Their 4 tier list cards, plus the official event tower guides |
+| Talents (Offense tree) | Talent names and which are mastered | Talent pages, but **not** the beginner guide's Talent Tree order (the same retrieval miss as in the evaluation) |
+
+Three of the full answers were read through: collection, Survivor and Krypt. In those three:
+
+- **Collection:** every character was grouped by tier, and the advice against ascending Dark Raiden and
+  Klassic Noob Saibot was repeated.
+- **Collection, from the image:** it used details from the screenshot correctly, for example that
+  Klassic Smoke (Top 10 tier) is only at Fusion I and that Hanzo Hasashi Scorpion is only level 26.
+- **Survivor:** it explained why every team slot should hold a bonus character, using the community
+  score table. It said plainly that it has no list of Elder God class characters.
+
+Earlier, a made-up name ("MK11 Hanzo") was matched to the closest card, Hanzo Hasashi Scorpion. That is
+why Claude must name the card it used.
+
+**Cost limits.** Each question costs a few cents. A browser session can ask at most 25 questions.
+Screenshots are shrunk to at most 1,568 pixels on the long side before sending, which is the size Claude
+works at anyway.
+
+```powershell
+python -m pip install -r requirements.txt
+streamlit run app.py                   # opens http://localhost:8501
+```
+
+The app needs the index (see "How to run") and the API key in `.env`. It is not hosted online. The
+scraped data is not in the repository, so a hosted copy would first have to rebuild the index.
 
 ---
 
 ## 3. Results and conclusions
 
-To be completed for the final submission on December 18.
+### What was built
+
+A working RAG chatbot for Mortal Kombat Mobile:
+
+- **Sources:** 362 documents and 2,932 passages:
+  - the Fandom wiki (291 pages);
+  - the official help center (65 articles, including every patch note up to Hotfix 7.4.1);
+  - 6 hand-written summaries of community posts and an official FAQ, including the full 7.4 community
+    tier list.
+- **Pipeline:** retrieval with neural embeddings, plus the slang glossary and date-aware ranking. Claude
+  then answers only from the retrieved passages, with citations.
+- **Interfaces:** a command line (`src/answer.py`) and a web app (`app.py`). The web app has source
+  cards, tier badges and screenshot input.
+
+### Retrieval results
+
+On the final test set of 50 questions (48 answerable), the default embedding retriever finds a correct
+source in the top 6 for **46 of 48** questions, with MRR **0.86**:
+
+| Question type | TF-IDF | **Embed (default)** | Hybrid |
+|---|---|---|---|
+| **All (48)** | 41 / 42 / 0.73 | **46 / 46 / 0.86** | 43 / 44 / 0.84 |
+| Facts (12) | 11 / 11 / 0.81 | 12 / 12 / 0.96 | 12 / 12 / 0.92 |
+| Advice (14) | 11 / 12 / 0.67 | 12 / 12 / 0.79 | 11 / 12 / 0.76 |
+| Time-based (9) | 9 / 9 / 1.00 | 9 / 9 / 1.00 | 8 / 8 / 0.89 |
+| Character names (10) | 8 / 8 / 0.53 | 10 / 10 / 0.68 | 9 / 9 / 0.75 |
+| Different wording (3) | 2 / 2 / 0.50 | 3 / 3 / 1.00 | 3 / 3 / 1.00 |
+
+(Each cell is Hit@3 / Hit@6 / MRR, scored as of December 6, 2026.)
+
+How it got there. Hit@6 is shown with the size of the test set at each step, since harder questions were
+added along the way:
+
+| Step | Hit@6 | MRR |
+|---|---|---|
+| TF-IDF keyword baseline | 27 / 35 | 0.62 |
+| Neural embeddings (bge-small) | 30 / 35 | 0.80 |
+| Character cards from the tier list | 32 / 35 | 0.83 |
+| + 8 name questions written by the project author | 39 / 43 | 0.78 |
+| Slang glossary and date-aware retrieval | 41 / 43 | 0.84 |
+| + 5 time questions written by the project author | 46 / 48 | 0.86 |
+
+### Answer quality
+
+Answers were checked by hand against their sources rather than with an automatic score. That covers about
+fifteen questions across all types, plus the demo questions in the web app. In every answer checked:
+
+- each claim was cited;
+- community opinion was labeled as such;
+- off-topic questions got one sentence;
+- ended events were marked as ended.
+
+When retrieval missed, Claude said it didn't have the information instead of answering from memory, for
+example on "should I ascend Dark Raiden" before the character cards existed. So **the errors that remain
+come from retrieval, not generation**, which is why most of the project's effort went into retrieval. A
+systematic answer-level evaluation, with a correctness label for every test question, is the main
+measurement still missing.
+
+### Conclusions
+
+1. **Data work beat model work.** The two biggest gains came from the data, not from a better model:
+   - generating one card per character from the tier list fixed every name question;
+   - adding dates to every source made "right now" and "latest" answerable.
+
+   Switching embedding models changed results by about one question out of 35.
+2. **Embeddings fix wording, not time.** Neural embeddings solved the vocabulary gap ("get" vs.
+   "obtained", "ascending" vs. "Ascension"). But no retriever knows what day it is. Time questions needed
+   explicit rules: dates on every source, a recency bonus, and dropping events that have ended.
+3. **Hybrid search was not worth it here.** It ranks exact character names best, but loses overall
+   because keyword matches pull in old patch notes. A plain NumPy array was enough instead of a vector
+   database at this size (about 2,900 passages, searched in about a millisecond).
+4. **Grounding makes "I don't know" possible.** Because Claude answers only from numbered passages, it
+   can say when the sources don't cover a question. A score cutoff alone could not tell off-topic
+   questions apart from on-topic ones worded differently.
+5. **Test questions from someone other than the builder matter.** The questions written by the project
+   author after a feature was built caught problems the original questions didn't. One example is the
+   nickname expansion, which made "Which Noob should I go for?" miss.
+
+### Limitations
+
+- **The test set is small**, and two of its feature checks were written knowing the questions (noted in
+  Section 2). A one-question difference is within noise.
+- **The information ages.** The tier list is for update 7.4, and the season schedule ends December 22,
+  2026. After that, answers about current events will correctly say the schedule has ended, but will have
+  nothing newer until new sources are added. Refreshing the wiki and help center is one command each.
+  The community summaries are written by hand.
+- **Community content is hand-picked** from Reddit (5 summaries). Discord was not used, because written
+  permission from the server's moderators would be needed first.
+- **Each question is answered on its own**; follow-up questions don't see the earlier conversation.
+- **Screenshot reading** was tested on five real screenshots, not measured on a labeled set. It can only
+  advise on characters that are on the tier list, and screens about topics the sources don't cover (such
+  as daily trials) get only general answers.
+
+### Future work
+
+- An answer-level evaluation: label each test answer as correct, partly correct or wrong, and track
+  whether off-topic and uncovered questions are refused.
+- Transcribe the equipment tier lists into cards, the same way as the characters.
+- A scheduled refresh of the wiki and help center, and a warning in the app when the newest source is
+  older than a month.
+- Hosting the app online, with the index built at startup and the API key kept in the host's secrets.
 
 ## Credits
 

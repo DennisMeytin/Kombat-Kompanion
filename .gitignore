@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Game screenshots used for testing (can show the player name)
+screenshots/
