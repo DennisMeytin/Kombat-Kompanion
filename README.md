@@ -550,6 +550,41 @@ streamlit run app.py                   # opens http://localhost:8501
 The app needs the index (see "How to run") and the API key in `.env`. It is not hosted online. The
 scraped data is not in the repository, so a hosted copy would first have to rebuild the index.
 
+### Holiday events schedule (December 17)
+
+A new summary covers the official holiday events graphic posted on r/mkxmobile on December 11. It runs
+from December 9, 2026 to January 13, 2027, and includes:
+
+- the **Season of Torment** Kombat Pass, starting December 23;
+- the login calendar;
+- Krypt bonuses;
+- featured towers;
+- store offers.
+
+The graphic gives only start dates for the towers. Their end dates (January 6 and 13) and the pass
+character (Tormented Soul Spawn) come from the project author's game and are marked as player notes.
+
+This is the first time **two events overlap**: the Season of Assassins and the holiday events are both
+running today. That exposed a problem in the date-aware search. For "now" questions it pins the passages
+of running events, at most 4 of the 6. Until now they were pinned in file order, so the Season of
+Assassins filled most of those places. For "Are towers still active?" only one holiday passage got in, and
+not the one about towers.
+
+Now each running event first gets its best-matching passage, and the remaining places go by relevance.
+After the fix, that question gets all three holiday passages, including the tower end dates. The
+evaluation is unchanged (46/48, MRR 0.86). It is scored as of December 6, before this schedule existed, so
+it shows nothing broke but doesn't test the new source.
+
+Asked "What events are running right now?" in the app on December 17, Claude answered with four groups,
+each item with its dates and a citation:
+
+1. **Running now,** for each schedule: the Season of Assassins until December 22, and the holiday events.
+2. **Starting soon:** the Season of Torment and the Tower of Time on December 23.
+3. **Already ended:** for example Black Friday.
+4. **Ending today:** Bo' Rai Cho's Holiday Bundle.
+
+It also pointed out that the Black Dragon towers have no end date in its sources.
+
 ---
 
 ## 3. Results and conclusions
@@ -558,10 +593,10 @@ scraped data is not in the repository, so a hosted copy would first have to rebu
 
 A working RAG chatbot for Mortal Kombat Mobile:
 
-- **Sources:** 362 documents and 2,932 passages:
+- **Sources:** 363 documents and 2,935 passages:
   - the Fandom wiki (291 pages);
   - the official help center (65 articles, including every patch note up to Hotfix 7.4.1);
-  - 6 hand-written summaries of community posts and an official FAQ, including the full 7.4 community
+  - 7 hand-written summaries of community posts and an official FAQ, including the full 7.4 community
     tier list.
 - **Pipeline:** retrieval with neural embeddings, plus the slang glossary and date-aware ranking. Claude
   then answers only from the retrieved passages, with citations.
@@ -636,11 +671,11 @@ measurement still missing.
 
 - **The test set is small**, and two of its feature checks were written knowing the questions (noted in
   Section 2). A one-question difference is within noise.
-- **The information ages.** The tier list is for update 7.4, and the season schedule ends December 22,
-  2026. After that, answers about current events will correctly say the schedule has ended, but will have
-  nothing newer until new sources are added. Refreshing the wiki and help center is one command each.
+- **The information ages.** The tier list is for update 7.4, and the newest event schedule ends January 13,
+  2027. After that, answers about current events will correctly say the schedules have ended, but will
+  have nothing newer until new sources are added. Refreshing the wiki and help center is one command each.
   The community summaries are written by hand.
-- **Community content is hand-picked** from Reddit (5 summaries). Discord was not used, because written
+- **Community content is hand-picked** from Reddit (6 summaries). Discord was not used, because written
   permission from the server's moderators would be needed first.
 - **Each question is answered on its own**; follow-up questions don't see the earlier conversation.
 - **Screenshot reading** was tested on five real screenshots, not measured on a labeled set. It can only

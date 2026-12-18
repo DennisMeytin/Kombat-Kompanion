@@ -122,7 +122,8 @@ def search(index: dict, query: str, k: int = TOP_K, method: str = DEFAULT_METHOD
       - drops events whose end date has passed,
       - adds a recency bonus, so newer sources win when relevance is close,
       - always includes the best passage from the two newest patch notes (questions about updates),
-        and every passage of events running today (questions about events or "now").
+        and passages of events running today (questions about events or "now"): the best one from each
+        running event first, then the others by relevance.
     """
     today = today or date.today().isoformat()
     chunks = index["chunks"]
@@ -141,7 +142,14 @@ def search(index: dict, query: str, k: int = TOP_K, method: str = DEFAULT_METHOD
             doc = [i for i, c in enumerate(chunks) if c["title"] == title]
             pinned.append(max(doc, key=lambda i: final[i]))
     if intent.event:
-        pinned += [i for i in np.flatnonzero(info["active"]) if i not in pinned]
+        # Every document running today gets its best-matching passage first, then the rest by relevance,
+        # so that when several events overlap, none is crowded out by another's less relevant passages.
+        active = [int(i) for i in np.flatnonzero(info["active"]) if i not in pinned]
+        by_doc: dict[str, list[int]] = {}
+        for i in active:
+            by_doc.setdefault(chunks[i]["title"], []).append(i)
+        firsts = sorted((max(ix, key=lambda i: final[i]) for ix in by_doc.values()), key=lambda i: -final[i])
+        pinned += firsts + sorted((i for i in active if i not in firsts), key=lambda i: -final[i])
     pinned = pinned[: k - 2]  # always leave room for the best regular matches
     ranked = [int(i) for i in final.argsort()[::-1] if final[i] > -np.inf and i not in pinned]
     return [(float(final[i]), chunks[i]) for i in (pinned + ranked)[:k]]
