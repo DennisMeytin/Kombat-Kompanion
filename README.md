@@ -698,6 +698,14 @@ measurement still missing.
   older than a month.
 - Hosting the app online, with the index built at startup and the API key kept in the host's secrets.
 
+### Reflection
+
+**The hardest part.** Honestly the hardest part initially was coming up with the idea. I bounced around with a few different topics in mind before settling on this as I figured, hey, I made an AI chatbot once for a project, why not do one that could be more than just a chatbot, but one that can actually be helpful and be used by others. Once that part was over, the hardest part after became where to pull the data from, because I looked at a wide range of sources, the wiki, Reddit, Discord, everywhere and anywhere, but a lot of those have strict rules about what you can and cannot do with it, especially Discord. After that it was just accepting the fact that I had to work with what I had and to make the most of it. And that's what I ended up doing.
+
+**What surprised me.** The biggest surprise was that a better model didn't hold up as well as having better data. Now granted, while yes it does seem kind of self-explanatory, I was also under the impression that making the model better would, not necessarily replace the better data, but rather fill in the gaps. Not to mention that I also had this wonderful idea pop into my head about the fact that I actually have the game and actually play it, and thus I can do more than just rely on the wiki and Reddit.
+
+**What I would do differently, and what's next.** Honestly, not so much differently, but this isn't the original vision I had for this app, but with the tight time constraint this was the next best thing. Next I want to make an actual full-fledged helper, with different tabs, categories, gameplay videos, just an all-in-one app that anyone could use, whether they're a completely brand new player, a returning one, or even in between.
+
 ## Credits
 
 Game information: [Mortal Kombat Mobile Fandom wiki](https://mortalkombatx-mobile.fandom.com/) contributors, licensed
