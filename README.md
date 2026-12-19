@@ -8,6 +8,8 @@
 
 **Status:** Final submission (December 18). Run the web app with `streamlit run app.py`; results are in Section 3.
 
+**Demo video:** [Watch the 2-minute demo on YouTube](https://youtu.be/D0-cTfUxpeo) (the narration is a computer voice).
+
 ## Summary
 
 Kombat Kompanion is a RAG chatbot that helps new, returning and current Mortal Kombat Mobile
@@ -495,6 +497,11 @@ does both: a web app with visual results, a screenshot feature, and a demo video
     and Diamond lists. They are labeled as community opinion.
   - An expandable list of all the passages Claude was given, for checking an answer.
 - **Results.** The evaluation numbers from this README as charts, with a table view.
+
+**Demo video.** On the first visit, a pop-up offers a 2-minute demo video (an unlisted YouTube video),
+which plays inside the pop-up. Visitors can skip it, and a sidebar button opens it again later. The link
+is set in `DEMO_VIDEO_URL` at the top of `app.py`; while it is empty, the pop-up and the button are
+hidden.
 
 **Screenshots.** A player can attach a screenshot from the game and ask about it. Examples: their
 character collection ("which of these should I invest in?"), the Survivor bonus screen, the Krypt, or

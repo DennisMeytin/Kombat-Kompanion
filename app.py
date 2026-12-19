@@ -28,6 +28,9 @@ from search import load_index  # noqa: E402
 
 MAX_QUESTIONS = 25         # per browser session, to keep API costs down if the app is shared
 MAX_IMAGE_EDGE = 1568      # Claude downsizes larger images anyway; sending them smaller is faster
+# Unlisted YouTube link to the demo video. While this is empty, the welcome pop-up and the sidebar
+# button stay hidden.
+DEMO_VIDEO_URL = "https://youtu.be/D0-cTfUxpeo"
 
 st.set_page_config(page_title="Kombat Kompanion", page_icon="🐉", layout="centered")
 
@@ -312,6 +315,26 @@ def chat_tab() -> None:
     st.rerun()  # clears the uploader for the next question
 
 
+# --- Demo video -------------------------------------------------------------------------------------
+@st.dialog("Welcome to Kombat Kompanion", width="large")
+def demo_dialog() -> None:
+    """Offers the demo video on the first visit; plays it right away when opened from the sidebar."""
+    if st.session_state.get("play_demo"):
+        st.video(DEMO_VIDEO_URL)
+        if st.button("Close"):
+            st.session_state.play_demo = False
+            st.rerun()
+        return
+    st.write("New here? This 2-minute video shows how Kombat Kompanion works: asking questions, "
+             "reading the sources, and getting advice from a game screenshot.")
+    watch, skip = st.columns(2)
+    if watch.button("▶ Watch the video", type="primary", use_container_width=True):
+        st.session_state.play_demo = True
+        st.rerun(scope="fragment")  # redraw just the pop-up, now with the video
+    if skip.button("Skip", use_container_width=True):
+        st.rerun()
+
+
 # --- Page -------------------------------------------------------------------------------------------
 st.title("🐉 Kombat Kompanion")
 st.caption("A study project for CS676: answers about Mortal Kombat Mobile from the official help center, "
@@ -335,6 +358,13 @@ with st.sidebar:
     if st.button("Clear chat"):
         st.session_state.messages = []
         st.rerun()
+    if DEMO_VIDEO_URL and st.button("▶ Watch the demo video"):
+        st.session_state.play_demo = True
+        demo_dialog()
+
+if DEMO_VIDEO_URL and not st.session_state.get("welcomed"):
+    st.session_state.welcomed = True  # offer the video once per visit
+    demo_dialog()
 
 chat, results = st.tabs(["Chat", "Results"])
 with chat:
